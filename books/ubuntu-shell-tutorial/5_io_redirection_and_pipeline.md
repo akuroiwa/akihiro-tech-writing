@@ -14,9 +14,9 @@ Linux でコマンドが実行されるとき、カーネルはそのプロセ�
 
 ```mermaid
 graph LR
-    Keyboard["キーボード\n(入力元)"] -->|FD 0: 標準入力 (stdin)| Process["実行中のコマンド\n(プロセス)"]
-    Process -->|FD 1: 標準出力 (stdout)| Display["ターミナル画面\n(通常の結果表示)"]
-    Process -->|FD 2: 標準エラー出力 (stderr)| Display2["ターミナル画面\n(エラーメッセージ表示)"]
+    Keyboard["キーボード<br>(入力元)"] -->|"FD 0 : 標準入力 (stdin)"| Process["実行中のコマンド<br>(プロセス)"]
+    Process -->|"FD 1 : 標準出力 (stdout)"| Display["ターミナル画面<br>(通常の結果表示)"]
+    Process -->|"FD 2 : 標準エラー出力 (stderr)"| Display2["ターミナル画面<br>(エラーメッセージ表示)"]
 ```
 
 | 番号 (FD) | 名称 | 英語名 | 通常の接続先 | 役割 |
@@ -76,8 +76,10 @@ $ python3 app.py > output.log 2>&1
 1. **`> output.log`**：標準出力（FD 1）の行き先を `output.log` に設定する。
 2. **`2>&1`**：標準エラー出力（FD 2）の行き先を、**「FD 1 と同じ場所（`&1`）」** に合流させる。
 
-> [!NOTE] 近代 Bash のショートカット記法：`&>`
-> 近年の Bash では、上記の合流記法をよりシンプルに **`&> output.log`** と書くこともできます（例: `python3 app.py &> output.log`）。
+:::message
+**近代 Bash のショートカット記法：`&>`**
+近年の Bash では、上記の合流記法をよりシンプルに **`&> output.log`** と書くこともできます（例: `python3 app.py &> output.log`）。
+:::
 
 ---
 
@@ -88,8 +90,8 @@ $ python3 app.py > output.log 2>&1
 
 ```mermaid
 graph LR
-    Cmd1["cat /var/log/nginx/access.log\n(数千行のアクセスログ)"] -->|"パイプ: |"| Cmd2["grep '404'\n(エラー行だけ抽出)"]
-    Cmd2 -->|"パイプ: |"| Cmd3["wc -l\n(行数をカウント)"]
+    Cmd1["cat access.log<br>(数千行のアクセスログ)"] -->|"パイプライン"| Cmd2["grep '404'<br>(エラー行だけ抽出)"]
+    Cmd2 -->|"パイプライン"| Cmd3["wc -l<br>(行数をカウント)"]
     Cmd3 --> Display["結果: 142 行"]
 ```
 
@@ -113,10 +115,10 @@ graph LR
 
 ```mermaid
 graph TD
-    subgraph 3つの実行制御
-        And["Cmd1 && Cmd2\n(Cmd1が成功した場合のみ Cmd2 を実行)"]
-        Or["Cmd1 || Cmd2\n(Cmd1が失敗した場合のみ Cmd2 を実行)"]
-        Semi["Cmd1 ; Cmd2\n(成否に関係なく順番に連続実行)"]
+    subgraph ThreeControls ["3つの実行制御"]
+        And["Cmd1 && Cmd2<br>(Cmd1が成功した場合のみ Cmd2 を実行)"]
+        Or["Cmd1 || Cmd2<br>(Cmd1が失敗した場合のみ Cmd2 を実行)"]
+        Semi["Cmd1 ; Cmd2<br>(成否に関係なく順番に連続実行)"]
     end
 ```
 
@@ -148,22 +150,25 @@ $ date ; uptime
 $ crontab -e
 ```
 
-### cron の書式（5つの星）
+### cron の書式（5つの時間フィールド）
 設定行は、以下の **「5つの時間指定 ＋ 実行コマンド」** で構成されます。
 
-```text
-┌───────────── 分 (0 - 59)
-│ ┌─────────── 時 (0 - 23)
-│ │ ┌───────── 日 (1 - 31)
-│ │ │ ┌─────── 月 (1 - 12)
-│ │ │ │ ┌───── 曜日 (0 - 7, 0と7は日曜日)
-│ │ │ │ │
-* * * * *  実行したいコマンド
+```mermaid
+graph LR
+    subgraph CronFields ["cron の 5つの時間フィールド"]
+        direction LR
+        F1["<b>分</b><br>(0 - 59)"]
+        F2["<b>時</b><br>(0 - 23)"]
+        F3["<b>日</b><br>(1 - 31)"]
+        F4["<b>月</b><br>(1 - 12)"]
+        F5["<b>曜日</b><br>(0 - 7 / 日=0,7)"]
+    end
+    CronFields --> Cmd["実行コマンド<br>(例: /home/akihiro/bin/backup.sh)"]
 ```
 
 - **毎朝 04:30 にバックアップスクリプトを実行する**：
   ```text
-  30 4 * * * /home/akihiro/bin/backup.sh > /home/akihiro/backup.log 2>&1
+  30 4 * * * /home/akihiro/bin/backup.sh >> /home/akihiro/backup.log 2>&1
   ```
 - **10分ごとに疎通確認を実行する**：
   ```text
@@ -190,4 +195,4 @@ $ crontab -e
 3. **パイプライン（`|`）**：小さな単機能コマンドを組み合わせて、巨大なデータ処理を実現する。
 4. **cron の鉄則**：自動実行時はログイン環境が引き継がれないため、必ず絶対パスで記述する。
 
-次章では、いよいよ自分だけのオリジナルツールを作る「自作スクリプト」、設定ファイルの読み込み順序と `source` コマンド、そしてパッケージ管理の深層を学びます。
+次章では、いよいよ自分だけのオリジナルツールを作る「自作スクリプト」、条件分岐や配列、アスキーアートのアニメーション、そしてパッケージ管理の深層を学びます。

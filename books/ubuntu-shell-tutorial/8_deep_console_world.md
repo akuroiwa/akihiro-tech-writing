@@ -102,3 +102,98 @@ cat.c    chmod.c    cp.c    df.c    du.c    head.c    ls.c    mkdir.c ...
 自分の思考をそのままダイレクトにコンピュータに伝え、自由自在に世界を構築できる、最も強力で刺激的なパートナーです。
 
 ぜひ、あなたの手元のターミナルで、日々の開発や自動化の新たな一歩を踏み出してみてください！
+
+---
+
+## 参考文献
+
+本書の執筆にあたり、以下の公式仕様書、ドキュメント、リソースを参照・活用しました。
+
+1. **Zenn 公式 Markdown ガイド**
+   [ZennのMarkdown記法一覧](https://zenn.dev/zenn/articles/markdown-guide)
+2. **Filesystem Hierarchy Standard (FHS) Specification**
+   [Linux Foundation FHS 3.0](https://refspecs.linuxfoundation.org/fhs.shtml)
+3. **Ubuntu Manuals & Documentation**
+   - [Ubuntu Manpage Repository](https://manpages.ubuntu.com/)
+   - `man(1)`, `dash(1)`, `bash(1)`, `chmod(1)`, `ufw(8)`, `systemctl(1)`
+4. **GNU Coreutils Documentation**
+   [GNU Coreutils Online Manual](https://www.gnu.org/software/coreutils/manual/)
+5. **aichat (CLI AI Tool)**
+   [sigoden/aichat (GitHub)](https://github.com/sigoden/aichat)
+
+---
+
+## 謝辞：執筆を支援してくれたAIたち
+
+本書の構想立案、章立て構成の検討、初心者目線でのわかりやすい図解アイデアの壁打ち、および原稿の執筆・推敲にあたっては、以下のAIツール・モデルから多大なる助言と協力を得ました。ここに深く感謝の意を表します。
+
+* **Web版 Gemini (Google)**：全体の学習ロードマップ立案、類似コマンドの対比解説やキーバインドの選定、および学習意欲を引き出す構成のアドバイス。
+* **ChatGPT (OpenAI)**：短期的な事業化・教材化の優先順位付けと、実務で初心者が迷うポイント（パーミッションのスイッチ概念やcronの罠）の掘り下げ。
+* **antigravity-cli版 Gemini (Google)**：本リポジトリ上での執筆、Zenn記法の最適化、Mermaid構文の修正、カバー画像生成コードの作成、および全章のドラフト作成と校正。
+
+---
+
+## 付録：カバー画像生成コード (Python + Pillow)
+
+本書の表紙カバー画像（`cover.png`）は、Ubuntu の伝統的なオーベルジーヌ（紫）とオレンジのカラーパレットをベースに、以下の Python スクリプトを用いてプログラマブルに生成されました。
+
+```python
+from PIL import Image, ImageDraw
+
+# Zenn 推奨比率 (1 : 1.4) -> 1000 x 1400 px
+width = 1000
+height = 1400
+image = Image.new("RGBA", (width, height), "#1E1E2E")
+draw = ImageDraw.Draw(image)
+
+# 1. Background Gradient (Ubuntu Canonical Aubergine: #2C001E -> #110011)
+for y in range(height):
+    r = int(44 + (15 - 44) * (y / height))
+    g = int(0 + (10 - 0) * (y / height))
+    b = int(30 + (40 - 30) * (y / height))
+    for x in range(width):
+        draw.point((x, y), fill=(r, g, b, 255))
+
+# 2. Subtle Orange accent grid lines (#E95420)
+for i in range(0, width, 40):
+    draw.line([(i, 0), (i, height)], fill=(233, 84, 32, 12), width=1)
+for j in range(0, height, 40):
+    draw.line([(0, j), (width, j)], fill=(233, 84, 32, 12), width=1)
+
+# 3. Outer border frame
+draw.rectangle([50, 50, 950, 1350], outline=(233, 84, 32, 180), width=3)
+draw.rectangle([65, 65, 935, 1335], outline=(255, 255, 255, 40), width=1)
+
+# 4. Terminal Window Graphic representation in the center
+draw.rectangle([150, 350, 850, 420], fill=(50, 20, 45, 255), outline=(233, 84, 32, 150), width=2)
+# Window buttons (Red, Yellow, Green)
+draw.ellipse([180, 375, 200, 395], fill=(255, 95, 86, 255))
+draw.ellipse([215, 375, 235, 395], fill=(255, 189, 46, 255))
+draw.ellipse([250, 375, 270, 395], fill=(39, 201, 63, 255))
+
+# Terminal body
+draw.rectangle([150, 420, 850, 1050], fill=(20, 10, 25, 240), outline=(233, 84, 32, 150), width=2)
+
+# Code / Prompt graphic lines
+draw.rectangle([200, 480, 230, 495], fill=(233, 84, 32, 255)) # Prompt accent
+draw.rectangle([250, 485, 520, 495], fill=(200, 200, 220, 220)) # command
+
+draw.rectangle([200, 540, 750, 550], fill=(120, 120, 150, 160)) # output 1
+draw.rectangle([200, 570, 680, 580], fill=(120, 120, 150, 160)) # output 2
+draw.rectangle([200, 600, 720, 610], fill=(120, 120, 150, 160)) # output 3
+
+draw.rectangle([200, 680, 230, 695], fill=(233, 84, 32, 255)) # Prompt 2
+draw.rectangle([250, 685, 600, 695], fill=(46, 204, 113, 230)) # chmod 755
+
+# Binary switch illustration decorative blocks (r w x -> 4 2 1 -> 7)
+draw.rectangle([200, 750, 380, 830], outline=(233, 84, 32, 200), width=2)
+draw.rectangle([400, 750, 580, 830], outline=(233, 84, 32, 200), width=2)
+draw.rectangle([600, 750, 780, 830], outline=(233, 84, 32, 200), width=2)
+
+# Cursor blink block
+draw.rectangle([200, 880, 215, 915], fill=(255, 255, 255, 220))
+
+output_path = "books/ubuntu-shell-tutorial/cover.png"
+image.convert("RGB").save(output_path, "PNG")
+print(f"Cover generated at {output_path}")
+```
