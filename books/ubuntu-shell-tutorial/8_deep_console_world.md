@@ -94,6 +94,44 @@ cat.c    chmod.c    cp.c    df.c    du.c    head.c    ls.c    mkdir.c ...
 
 ---
 
+## コラム 4：ハッカーたちのユーモアと文字シフト（HAL-8000 から IBM.9111 へ）
+
+シェルやプログラミングの歴史には、技術的な実用性だけでなく、思わずクスッと笑ってしまうハッカーたちの遊び心（イースターエッグやパロディ）がたくさん隠されています。
+
+その代表例が、映画『2001年宇宙の旅』に登場する有名な人工知能 **「HAL 9000」** と、実在のコンピュータ企業 **「IBM」** の関係です。
+HAL のアルファベット（`H`, `A`, `L`）をそれぞれアルファベット順で「1文字進める」と、なんと「`I`, `B`, `M`」になります。
+
+伝説的な公式マニュアルである『**GNU Emacs Lisp Reference Manual**』の文字列操作の解説には、このエピソードにちなんだ粋なサンプルコードが掲載されています。
+
+```elisp
+(mapconcat (lambda (x) (format "%c" (1+ x)))
+           "HAL-8000")
+     ⇒ "IBM.9111"
+```
+
+各文字コードを動的に `+1` して文字に戻すことで、「HAL-8000」が見事に「IBM.9111」へとシフト変換されます。
+
+### シェルの `tr` コマンドで再現する
+この文字変換を Linux ターミナルのシェルワンライナーで表現するなら、文字置換（Translate）コマンドの **`tr`** が最もエレガントです。
+
+```bash
+$ echo "HAL-8000" | tr 'HAL-80' 'IBM.91'
+IBM.9111
+```
+
+`tr` は「第1引数の文字集合」を「第2引数の文字集合」へ1対1でマッピング（置換）する古典的なフィルターコマンドです：
+- `H` → `I`
+- `A` → `B`
+- `L` → `M`
+- `-` → `.`
+- `8` → `9`
+- `0` → `1`
+
+このようにパイプライン `|` を使ってデータを流し込み、シンプルな道具を組み合わせて目的を達成する——。
+ターミナルは単なる仕事の道具にとどまらず、こうした知的な遊び心を表現できる最高のおもちゃ箱でもあります。
+
+---
+
 ## おわりに
 
 本書を通じて、ターミナルの基本作法、類似コマンドの使い分け、プロセスの制御、パーミッションの数学的仕組み、データの流れ、そして自作ツールの作成まで、Linux を自在に操るための基礎体力が確実に身についたはずです。
@@ -115,10 +153,14 @@ cat.c    chmod.c    cp.c    df.c    du.c    head.c    ls.c    mkdir.c ...
    [Linux Foundation FHS 3.0](https://refspecs.linuxfoundation.org/fhs.shtml)
 3. **Ubuntu Manuals & Documentation**
    - [Ubuntu Manpage Repository](https://manpages.ubuntu.com/)
-   - `man(1)`, `dash(1)`, `bash(1)`, `chmod(1)`, `ufw(8)`, `systemctl(1)`
+   - `man(1)`, `dash(1)`, `bash(1)`, `chmod(1)`, `ufw(8)`, `systemctl(1)`, `snap(1)`
 4. **GNU Coreutils Documentation**
    [GNU Coreutils Online Manual](https://www.gnu.org/software/coreutils/manual/)
-5. **aichat (CLI AI Tool)**
+5. **GNU Emacs Lisp Reference Manual**
+   [GNU Emacs Lisp Reference Manual - Mapping Functions](https://www.gnu.org/software/emacs/manual/html_node/elisp/Mapping-Functions.html)
+6. **One Thing Well: mkcd-improved**
+   [One Thing Well - mkcd-improved](http://onethingwell.org/post/586977440/mkcd-improved)
+7. **aichat (CLI AI Tool)**
    [sigoden/aichat (GitHub)](https://github.com/sigoden/aichat)
 
 ---

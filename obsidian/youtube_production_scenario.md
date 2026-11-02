@@ -18,6 +18,53 @@
   2. 動画編集ソフト（Kdenlive, Shotcut, DaVinci Resolve 等）で各シーンを繋ぎ合わせ、不要な待機時間をカットする。
   3. YouTube Studio に動画をアップロードし、後述の日英タイトル・概要欄・字幕（CC）を設定する。
 
+### ② 撮影前の作業環境・ディレクトリ・ファイル構成案（クリーンなサンドボックス作成）
+
+実機の `$HOME` 画面をそのまま撮影すると、個人名や不要なファイル、プライベートな履歴が映り込んでしまう恐れがあります。
+撮影時は、専用のクリーンな作業用ディレクトリ `~/demo_workspace` を作成し、そこで各章のデモを行うことを推奨します。
+
+#### 推奨サンドボックス構成
+```text
+~/demo_workspace/
+├── header.txt         # 第5章: cat 連結デモ用 (タイトル行)
+├── body.txt           # 第5章: cat 連結デモ用 (本文)
+├── test.txt           # 第1章・第8章: nano/Emacs 編集デモ用
+├── fruits.txt         # 第5章: パイプ・ソートデモ用 (単語リスト)
+├── backup/            # 第1章: cp -rf コピー先ディレクトリ
+└── project/           # 移動・相対パス操作用ディレクトリ
+~/.local/bin/          # 第6章: PATH追加・自作コマンド配置用ディレクトリ
+```
+
+#### サンドボックス一括セットアップ用ワンライナー
+撮影開始前に、以下のコマンド群を端末に貼り付けて実行するだけで、全章のデモに必要なダミー環境が一瞬で整います。
+
+```bash
+# 1. 撮影用作業ディレクトリの作成と移動
+mkdir -p ~/demo_workspace/{backup,project}
+cd ~/demo_workspace
+
+# 2. 第5章の cat 連結・パイプ用サンプルの作成
+echo -e "=== Linux Daily Report ===\nDate: 2026-11-02" > header.txt
+echo -e "Status: All services operational.\nCPU Load: Normal" > body.txt
+echo -e "banana\napple\norange\napple\ngrape" > fruits.txt
+
+# 3. 第1章・第8章のエディタ・操作用サンプルの作成
+echo -e "Welcome to Ubuntu Terminal!\nPress Ctrl+C to abort." > test.txt
+
+# 4. 第6章の自作コマンド用ディレクトリの確認作成
+mkdir -p ~/.local/bin
+
+echo "撮影用デモ環境の準備が完了しました: $(pwd)"
+```
+
+#### 撮影終了後のクリーンアップ用コマンド
+すべての撮影や取り直しが完了したら、以下を実行して作業ディレクトリと作成した自作コマンドを綺麗に消去できます。
+
+```bash
+rm -rf ~/demo_workspace
+rm -f ~/.local/bin/spin
+```
+
 ---
 
 ## 2. 各章ごとの撮影シナリオ＆字幕（テロップ）台本
@@ -58,9 +105,10 @@
 1. **シーン1：緊急脱出と一時退避**
    * 入力：`ping 8.8.8.8` → `Ctrl + C` で強制停止。
    * 入力：`nano test.txt` → `Ctrl + Z` で一時停止 → `fg` で復帰 → 保存せず終了。
-2. **シーン2：cd 移動と相対パス**
+2. **シーン2：cd 移動と相対パス・ディレクトリ一括コピー**
    * 入力：`cd /var/log` → `cd /home` → `cd -`（一瞬で `/var/log` に戻る）。
    * 入力：`mkdir -p testdir && cd !$`（直前の引数で移動）。
+   * 入力：`cd ~/demo_workspace && cp -rf testdir backup/`（ディレクトリを再帰的かつ確認なしで一括コピー）。
 3. **シーン3：履歴と sudo !!**
    * 入力：`systemctl restart nginx`（Permission denied で失敗）。
    * 入力：`sudo !!`（打ち直さずに管理者権限で再実行成功）。
@@ -72,7 +120,8 @@
   * [0:00] 暴走処理は Ctrl+C で強制中断 (Interrupt running processes with Ctrl+C)
   * [0:20] Ctrl+Z で一時停止、fg で復帰 (Suspend with Ctrl+Z, resume with fg)
   * [0:40] cd - で直前のディレクトリに戻る (Use 'cd -' to return to previous directory)
-  * [1:00] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
+  * [0:55] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
+  * [1:10] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
 
 ---
 
@@ -145,98 +194,110 @@
 ---
 
 ### 【動画 5】第5章：I/Oリダイレクト・パイプライン・cron
-* **テーマ**：データの配管（リダイレクトとパイプ）、自動実行 cron
+* **テーマ**：データの配管（cat連結・リダイレクト・パイプ）、自動実行 cron
 
 #### 撮影シーンとコマンド
-1. **シーン1：リダイレクトとエラー破棄**
-   * 入力：`echo "Hello Linux" > greeting.txt`（上書き）。
-   * 入力：`echo "Second line" >> greeting.txt`（追記）。
+1. **シーン1：ファイル連結・リダイレクトとエラー破棄**
+   * 入力：`cat header.txt body.txt > report.txt`（2つのファイルを連結して新規作成）。
+   * 入力：`echo "=== End of Report ===" >> report.txt`（末尾に追記）。
    * 入力：`find /root -name "*.conf" 2> /dev/null`（エラーを捨てて結果だけ表示）。
 2. **シーン2：パイプライン連携**
    * 入力：`cat /etc/passwd | cut -d: -f1 | sort | head -n 5`
-3. **シーン3：crontab の確認**
-   * 入力：`crontab -l`（登録されている定期実行ジョブを表示）。
+3. **シーン3：crontab の確認と階層**
+   * 入力：`crontab -l`（ユーザー個別設定の確認）。
+   * 入力：`ls -l /etc/cron.daily/`（システム管理用日次 cron スクリプト一覧）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】リダイレクト・パイプライン・cron入門（第5章）
-* **タイトル（英）**：Linux Data Streams: Redirection, Piping, and cron (Ch.5)
+* **タイトル（日）**：【Ubuntu Linux】cat連結・リダイレクト・パイプ・cron（第5章）
+* **タイトル（英）**：Linux Data Streams: File Concatenation, Redirection, Piping, cron (Ch.5)
 * **字幕（CC）テキスト**：
-  * [0:00] > で上書き保存、>> で末尾に追記 (Save with >, append with >>)
-  * [0:25] 2> /dev/null で不要なエラーを捨てる (Discard errors with 2> /dev/null)
-  * [0:50] パイプ | でコマンド同士を繋ぐ (Chain commands together using pipes |)
-  * [1:15] cron は必ず絶対パスで記述する (Always use absolute paths in cron jobs)
+  * [0:00] cat f1 f2 > f3 で複数ファイルを1つに連結 (Concatenate files using cat f1 f2 > f3)
+  * [0:20] > で上書き保存、>> で末尾に追記 (Save with >, append with >>)
+  * [0:40] 2> /dev/null で不要なエラーを捨てる (Discard errors with 2> /dev/null)
+  * [1:00] パイプ | でコマンド同士を繋ぐ (Chain commands together using pipes |)
+  * [1:20] crontab -l で登録済みジョブを確認 (Inspect scheduled jobs with crontab -l)
 
 ---
 
-### 【動画 6】第6章：自作スクリプト・アニメーション・Ubuntu PATH
-* **テーマ**：自作スクリプト、スピナーアニメ、自作関数 `mkcd`
+### 【動画 6】第6章：自作スクリプト・アニメーション・Ubuntu PATH・パッケージ管理
+* **テーマ**：自作スクリプト、罫線素子スピナー、自作関数 `mkcd`、snap/apt 管理
 
 #### 撮影シーンとコマンド
-1. **シーン1：自作スクリプトと実行権限**
-   * 入力：`cat << 'EOF' > spinner.sh ...`（スピナーアニメスクリプトを作成）。
-   * 入力：`chmod +x spinner.sh && ./spinner.sh`（棒がぐるぐる回る！）。
-2. **シーン2：自作関数 mkcd**
-   * 入力：`mkcd demo_folder`（フォルダ作成と同時に一発移動）。
+1. **シーン1：自作スクリプトと罫線素子スピナー**
+   * 入力：`cat << 'EOF' > spinner.sh ...`（等幅で重心がブレない罫線素子 `SPIN=('─' '│')` を使ったスクリプトを作成）。
+   * 入力：`chmod +x spinner.sh && ./spinner.sh`（スムーズに回転するアニメーション！）。
+2. **シーン2：自作関数 mkcd（スペース安全設計）**
+   * 入力：`mkcd "My Project Folder"`（ダブルクォート囲みでもスペース入りでも `dir="$*"` で安全に作成＆移動）。
 3. **シーン3：~/.local/bin で ./ を不要にする**
    * 入力：`mv spinner.sh ~/.local/bin/spin`
    * 入力：`cd /tmp && spin`（どこからでも自作コマンドとして実行可能！）。
+4. **シーン4：パッケージ管理（snap と apt clean）**
+   * 入力：`snap list`（Snap アプリ一覧の確認）。
+   * 入力：`sudo apt clean`（OSアップグレード前に不要な deb キャッシュを消去）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】自作シェルスクリプト＆アニメーション作成（第6章）
-* **タイトル（英）**：Writing Shell Scripts: Animations, Custom Functions & PATH (Ch.6)
+* **タイトル（日）**：【Ubuntu Linux】自作スクリプト・罫線アニメ・mkcd・snap（第6章）
+* **タイトル（英）**：Writing Shell Scripts: Spinners, Robust mkcd, and Package Management (Ch.6)
 * **字幕（CC）テキスト**：
   * [0:00] chmod +x でスクリプトを実行可能にする (Make scripts executable with chmod +x)
-  * [0:25] \r を使うとターミナルでアニメーションが動く (Create terminal animations using \r)
-  * [0:50] mkcd で作成と移動を同時に行う (Create & enter directories instantly with mkcd)
-  * [1:15] ~/.local/bin に置けばどこからでも起動できる (Put scripts in ~/.local/bin for global access)
+  * [0:20] 罫線素子 ─ │ を使うとブレないスピナーが作れる (Use box-drawing chars for stable spinners)
+  * [0:40] dir="$*" を使った mkcd でスペース入りフォルダも一発作成＆移動 (mkcd handles spaces safely with dir="$*")
+  * [1:00] ~/.local/bin に置けばどこからでも起動できる (Put scripts in ~/.local/bin for global access)
+  * [1:20] snap list や apt clean でパッケージをスマートに管理 (Manage packages cleanly with snap and apt clean)
 
 ---
 
-### 【動画 7】第7章：通信確認（ip/ping/ss）と ufw ファイアウォール
-* **テーマ**：ネットワーク状態の確認と安全なポート管理
+### 【動画 7】第7章：通信確認（ip/ping/ss）・リモート同期・ufw
+* **テーマ**：ネットワーク確認、SSH/SCP・rsync転送、ufw ファイアウォール
 
 #### 撮影シーンとコマンド
 1. **シーン1：モダンな状態確認コマンド**
    * 入力：`ip a`（IPアドレス確認）。
    * 入力：`ping -c 3 8.8.8.8`（3回だけ送信して疎通確認）。
    * 入力：`sudo ss -tulpn`（LISTEN状態のポートとプロセス一覧）。
-2. **シーン2：ufw ファイアウォールの安全設定**
+2. **シーン2：リモートファイル転送（scp / rsync -avz）**
+   * 入力：`scp report.txt user@remote:/tmp/`（SSH経由で暗号化コピー）。
+   * 入力：`rsync -avz project/ user@remote:/backup/project/`（`-z` オプションでWAN転送を圧縮高速化）。
+3. **シーン3：ufw ファイアウォールの安全設定**
    * 入力：`sudo ufw status`
    * 入力：`sudo ufw allow 22/tcp`（必ずSSHを開ける！）。
    * 入力：`sudo ufw allow 80/tcp`
    * 入力：`sudo ufw status numbered`
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】ネットワーク確認（ip/ss）と ufw ファイアウォール（第7章）
-* **タイトル（英）**：Ubuntu Network Essentials: ip, ping, ss, and ufw (Ch.7)
+* **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SCP/rsync転送・ufw（第7章）
+* **タイトル（英）**：Ubuntu Network Essentials: ss, scp, rsync, and ufw (Ch.7)
 * **字幕（CC）テキスト**：
   * [0:00] ip a で自分のIPアドレスを確認 (Check your IP address with 'ip a')
-  * [0:25] ping -c 3 で安全に疎通テスト (Test connectivity with 'ping -c 3')
-  * [0:50] sudo ss -tulpn で待受ポートを一覧表示 (Inspect listening ports with 'ss -tulpn')
-  * [1:15] ufw を有効にする前に必ず22番ポートを許可 (Always allow port 22 before enabling ufw)
+  * [0:20] sudo ss -tulpn で待受ポートを一覧表示 (Inspect listening ports with 'ss -tulpn')
+  * [0:40] scp や rsync -avz でリモートサーバーと安全同期 (Sync files to remote servers with scp and rsync)
+  * [1:00] ufw を有効にする前に必ず22番ポートを許可 (Always allow port 22 before enabling ufw)
 
 ---
 
-### 【動画 8】第8章：端末Emacsとオープンソースの深淵
-* **テーマ**：`emacs -nw`、`eshell`、`apt source` で本物のCコードを見る
+### 【動画 8】第8章：端末Emacs・ハッカーの文字置換・オープンソースの深淵
+* **テーマ**：`emacs -nw`、`tr` 文字シフト（HAL→IBM）、`apt source` で本物のCコードを見る
 
 #### 撮影シーンとコマンド
 1. **シーン1：ターミナル内で動かす Emacs**
-   * 入力：`emacs -nw memo.txt`（端末内でEmacs起動）。
+   * 入力：`emacs -nw test.txt`（端末内でEmacs起動）。
    * 入力：`Ctrl + x` 続けて `Ctrl + c`（安全に脱出）。
-2. **シーン2：オープンソースの深淵**
+2. **シーン2：ハッカーのユーモア（HAL-8000 から IBM.9111 へ）**
+   * 入力：`echo "HAL-8000" | tr 'HAL-80' 'IBM.91'`（1文字ずつシフトして有名トリビアを再現）。
+3. **シーン3：オープンソースの深淵**
    * 入力：`apt source coreutils`（ソースコードをダウンロード）。
    * 入力：`ls coreutils-*/src/`（`ls.c` や `chmod.c` が並んでいる画面を見せる）。
    * 入力：`head -n 30 coreutils-*/src/chmod.c`（本物のC言語ロジックをチラ見せ！）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】端末EmacsとコマンドのC言語ソースコード探訪（第8章）
-* **タイトル（英）**：Terminal Emacs & Inspecting GNU Coreutils C Source Code (Ch.8)
+* **タイトル（日）**：【Ubuntu Linux】端末Emacs・tr文字置換・C言語ソース探訪（第8章）
+* **タイトル（英）**：Terminal Emacs, tr Character Shift, & Inspecting Coreutils C Source (Ch.8)
 * **字幕（CC）テキスト**：
   * [0:00] emacs -nw で端末内で直接エディタを起動 (Run Emacs inside the terminal with -nw)
-  * [0:25] 脱出キーは Ctrl+x に続けて Ctrl+c (Exit Emacs with Ctrl+x Ctrl+c)
-  * [0:50] apt source coreutils でソースコードを入手 (Download real C source code with apt source)
-  * [1:15] ls や chmod も誰かが書いた普通のC言語プログラム (Commands like ls and chmod are open source C code)
+  * [0:20] 脱出キーは Ctrl+x に続けて Ctrl+c (Exit Emacs with Ctrl+x Ctrl+c)
+  * [0:40] tr 'HAL-80' 'IBM.91' で1文字ずらすハッカー文化 (tr character shift: HAL-8000 to IBM.9111)
+  * [1:00] apt source coreutils で本物のC言語ソースを入手 (Download real C source code with apt source)
+  * [1:20] 身近なコマンドもすべてオープンソースのプログラム (Every command is an open source C program)
 
 ---
 
