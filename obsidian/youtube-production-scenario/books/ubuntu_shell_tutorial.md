@@ -12,6 +12,9 @@
   * 視聴者がオフィスや外出先でも見やすく、言語の壁をなくすため。
 * **画面サイズ**：**1920 × 1080 (16:9, Full HD)**
   * ターミナルのフォントサイズは大きめ（20〜24pt推奨）に設定し、スマートフォン視聴でもコマンドが明瞭に読めるようにする。
+* **コンテナ＆ビデオコーデック**：**MKV（Matroska） ＋ H.264**（SimpleScreenRecorder 推奨設定）
+  * **MKVのクラッシュ耐性**：MP4は録画終了時に末尾のインデックス（moov atom）を書き込むため、録画途中でアプリがフリーズしたり容量不足で落ちた場合にファイル全体が破損します。MKVはフレーム単位で逐次書き込まれるため、万一のクラッシュ時でも強制終了の直前まで確実に映像が残ります。
+  * **H.264の互換性と画質**：YouTubeや各動画編集ソフト（Kdenlive, Shotcut等）で完全対応しており、文字主体のターミナル画面が滲まずシャープに記録されます。
 * **カラーテーマ**：Ubuntu標準（紫・黒背景）または Dark テーマ（背景 `#1E1E2E`、文字白・緑・オレンジ）。
 * **制作の流れ**：
   1. ターミナル録画ツール（OBS Studio や SimpleScreenRecorder 等）で、各シーンのコマンド操作を撮影する。
@@ -88,6 +91,27 @@ $ sudo -v
   - 一度認証を通しておくと、Ubuntu のデフォルト設定により **15分間** はパスワード入力が免除（キャッシュ）されます。
   - **メリット**：録画中に実行する `sudo !!` や `sudo ufw status` が**パスワード入力を一切求められずに即座に実行**されます。パスワード漏洩リスクが完全にゼロになり、動画のテンポも極めてスムーズになります。
 
+### ④ キー入力の可視化：オンスクリーンキーボード（GJK OSK）のセットアップ手順
+
+ショートカットキー（`Ctrl + C`、`Ctrl + Z`、`Tab`、`Alt + .` など）は、打鍵している手元が画面に映らないため、視聴者に伝わりにくいという課題があります。
+画面上に押下したキーをリアルタイム表示するため、GNOME Shell 機能拡張の「GJK OSK」を導入します。
+
+#### インストールと有効化手順
+Ubuntu デスクトップの標準状態に不要な影響を与えないよう、機能拡張マネージャ経由で導入します。
+
+1. **機能拡張マネージャのインストール**：
+   ```bash
+   sudo apt update && sudo apt install -y gnome-shell-extension-manager
+   ```
+2. **Extension Manager（機能拡張マネージャ）の起動**：
+   アプリケーション一覧から「機能拡張マネージャ（Extension Manager）」を起動します。
+3. **GJK OSK のインストールと有効化**：
+   - 「探す（Browse）」タブを開き、検索バーに `GJK OSK` と入力します。
+   - 検索結果の「GJK OSK」の「インストール」ボタンをクリックします。
+   - 「インストール済み（Installed）」タブで、GJK OSK がオン（有効）になっていることを確認します。
+4. **撮影時の効果**：
+   - ターミナル操作中に押下した `Ctrl`、`Alt`、`Tab` などの修飾キーやキー入力が画面上にオンスクリーン表示され、初心者視聴者にとっても「今何のキーを押したのか」が一目で理解できるようになります。
+
 ---
 
 ## 2. 各章ごとの撮影シナリオ＆字幕（テロップ）台本
@@ -128,9 +152,9 @@ $ sudo -v
 1. **シーン1：緊急脱出と一時退避**
    * 入力：`ping 8.8.8.8` → `Ctrl + C` で強制停止。
    * 入力：`nano test.txt` → `Ctrl + Z` で一時停止 → `fg` で復帰 → 保存せず終了。
-2. **シーン2：cd 移動と相対パス・ディレクトリ一括コピー**
+2. **シーン2：cd 移動と特殊変数 $_ による作成即移動・一括コピー**
    * 入力：`cd /var/log` → `cd /home` → `cd -`（一瞬で `/var/log` に戻る）。
-   * 入力：`mkdir -p testdir && cd !$`（直前の引数で移動）。
+   * 入力：`mkdir -p testdir && cd "$_"`（直前コマンドの最後の引数を `$_` で取得して一発移動！）。
    * 入力：`cd ~/demo_workspace && cp -rf testdir backup/`（ディレクトリを再帰的かつ確認なしで一括コピー）。
 3. **シーン3：履歴と sudo !!**
    * 入力：`systemctl restart nginx`（Permission denied で失敗）。
@@ -143,8 +167,9 @@ $ sudo -v
   * [0:00] 暴走処理は Ctrl+C で強制中断 (Interrupt running processes with Ctrl+C)
   * [0:20] Ctrl+Z で一時停止、fg で復帰 (Suspend with Ctrl+Z, resume with fg)
   * [0:40] cd - で直前のディレクトリに戻る (Use 'cd -' to return to previous directory)
-  * [0:55] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
-  * [1:10] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
+  * [0:50] mkdir testdir && cd "$_" で作成と移動を一括実行 (Create & enter with mkdir and cd "$_")
+  * [1:00] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
+  * [1:15] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
 
 ---
 

@@ -35,10 +35,10 @@ bash: ./sysinfo.sh: Permission denied
 ```
 
 - **理由**：新規作成されたファイルには、第4章で学んだ「実行権限（`x`）」が付与されていないためです。
-- **対処法**：**`chmod +x sysinfo.sh`** を実行して実行権限を与えます。
+- **対処法**：**`chmod u+x sysinfo.sh`**（または `chmod +x`）を実行して実行権限を与えます。第4章で学んだ通り、実務では自分（所有者）だけに実行権限を与える `u+x`（最小権限の原則）を使うのがセキュアな習慣です。
 
 ```bash
-$ chmod +x sysinfo.sh
+$ chmod u+x sysinfo.sh
 $ ./sysinfo.sh
 === システム情報レポート ===
 現在の日時: 2026年 10月 25日 ...
