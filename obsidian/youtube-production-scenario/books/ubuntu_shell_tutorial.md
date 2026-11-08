@@ -152,24 +152,24 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 1. **シーン1：緊急脱出と一時退避**
    * 入力：`ping 8.8.8.8` → `Ctrl + C` で強制停止。
    * 入力：`nano test.txt` → `Ctrl + Z` で一時停止 → `fg` で復帰 → 保存せず終了。
-2. **シーン2：cd 移動と特殊変数 $_ による作成即移動・一括コピー**
+2. **シーン2：深い階層作成（mkdir -p）、特殊変数 $_、丸ごとコピー（cp -rf）**
    * 入力：`cd /var/log` → `cd /home` → `cd -`（一瞬で `/var/log` に戻る）。
-   * 入力：`mkdir -p testdir && cd "$_"`（直前コマンドの最後の引数を `$_` で取得して一発移動！）。
-   * 入力：`cd ~/demo_workspace && cp -rf testdir backup/`（ディレクトリを再帰的かつ確認なしで一括コピー）。
+   * 入力：`mkdir -p foo/bar/baz && cd "$_"`（深い親階層ごと一撃作成し、直前コマンドの最後の引数 `$_` で一発移動！）。
+   * 入力：`cd ~/demo_workspace && cp -rf foo backup/`（ディレクトリを再帰的かつ確認なしで一括コピー）。
 3. **シーン3：履歴と sudo !!**
    * 入力：`systemctl restart nginx`（Permission denied で失敗）。
    * 入力：`sudo !!`（打ち直さずに管理者権限で再実行成功）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】フリーズ脱出・cd移動・神技 sudo !!（第1章）
-* **タイトル（英）**：Linux Terminal Basics: Ctrl+C, cd -, and sudo !! (Ch.1)
+* **タイトル（日）**：【Ubuntu Linux】フリーズ脱出・mkdir -p・神技 sudo !!（第1章）
+* **タイトル（英）**：Linux Terminal Basics: Ctrl+C, mkdir -p, and sudo !! (Ch.1)
 * **字幕（CC）テキスト**：
   * [0:00] 暴走処理は Ctrl+C で強制中断 (Interrupt running processes with Ctrl+C)
   * [0:20] Ctrl+Z で一時停止、fg で復帰 (Suspend with Ctrl+Z, resume with fg)
   * [0:40] cd - で直前のディレクトリに戻る (Use 'cd -' to return to previous directory)
-  * [0:50] mkdir testdir && cd "$_" で作成と移動を一括実行 (Create & enter with mkdir and cd "$_")
-  * [1:00] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
-  * [1:15] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
+  * [0:50] mkdir -p foo/bar/baz && cd "$_" で深い階層も一括作成＆即移動 (mkdir -p and cd "$_" for deep directories)
+  * [1:05] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
+  * [1:20] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
 
 ---
 
@@ -196,16 +196,18 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 ---
 
 ### 【動画 3】第3章：プロセス管理（pgrep/pkill）と systemctl
-* **テーマ**：モダンなプロセス制御とサーバー起動・停止
+* **テーマ**：モダンなプロセス制御とサーバー起動・停止（PIDで再起動確認）
 
 #### 撮影シーンとコマンド
 1. **シーン1：プロセスのバックグラウンド実行とモダン検索**
    * 入力：`sleep 100 &`（バックグラウンドで開始）。
    * 入力：`pgrep -a sleep`（PIDと名前を一発抽出）。
    * 入力：`pkill -f sleep`（名前でスマートに終了）。
-2. **シーン2：Nginx サービスの管理**
+2. **シーン2：Nginx サービスの管理と PID による再起動確認**
    * 入力：`sudo systemctl status nginx`（状態確認）。
-   * 入力：`sudo systemctl restart nginx`（再起動）。
+   * 入力：`systemctl show --property=MainPID --value nginx`（再起動前のメイン PID を確認）。
+   * 入力：`sudo systemctl restart nginx`（沈黙の再起動）。
+   * 入力：`systemctl show --property=MainPID --value nginx`（PID の変化で確実に再起動されたことを確認！）。
 
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】プロセス管理（pgrep/pkill）と systemctl（第3章）
@@ -214,7 +216,7 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
   * [0:00] コマンド末尾の & でバックグラウンド実行 (Run in background with &)
   * [0:20] pgrep で目的のプロセスを一発検索 (Find processes cleanly with pgrep)
   * [0:40] pkill で名前を指定して安全に終了 (Terminate by name using pkill)
-  * [1:00] サービスは systemctl で管理する (Manage system services with systemctl)
+  * [1:00] systemctl restart は沈黙するため PID で再起動を確認する (Verify silent restarts via MainPID)
 
 ---
 
@@ -224,7 +226,7 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### 撮影シーンとコマンド
 1. **シーン1：パーミッションの確認と変更**
    * 入力：`touch script.sh && ls -l script.sh`（`-rw-rw-r--` を確認）。
-   * 入力：`chmod 755 script.sh && ls -l script.sh`（`-rwxr-xr-x` に変化！）。
+   * 入力：`chmod u+x script.sh && ls -l script.sh`（自分だけに実行権限を付与：`-rwxrw-r--` に変化！）。
 2. **シーン2：sudo -i による安全な root 昇格**
    * 入力：`sudo -i`（rootシェル起動）→ `pwd`（`/root` を確認）→ `Ctrl + D` で即戻る。
 3. **シーン3：/tmp の Sticky Bit（1777）**
@@ -235,20 +237,22 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 * **タイトル（英）**：Linux Permissions: chmod 755 & Sticky Bit in /tmp (Ch.4)
 * **字幕（CC）テキスト**：
   * [0:00] r(4) + w(2) + x(1) の足し算スイッチ (Permissions are binary switches: 4, 2, 1)
-  * [0:25] chmod 755 で実行権限を付与 (Grant execute permission with chmod 755)
+  * [0:25] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
   * [0:50] sudo -i で安全に root シェルへ入る (Enter root shell safely with sudo -i)
   * [1:15] /tmp の末尾 't' は他人に消されない保護 (Sticky Bit 't' prevents accidental deletion)
 
 ---
 
 ### 【動画 5】第5章：I/Oリダイレクト・パイプライン・cron
-* **テーマ**：データの配管（cat連結・リダイレクト・パイプ）、自動実行 cron
+* **テーマ**：データの配管（cat連結・2> /dev/null・パイプ）、自動実行 cron
 
 #### 撮影シーンとコマンド
-1. **シーン1：ファイル連結・リダイレクトとエラー破棄**
+1. **シーン1：ファイル連結と 2> /dev/null の3段階実験**
    * 入力：`cat header.txt body.txt > report.txt`（2つのファイルを連結して新規作成）。
    * 入力：`echo "=== End of Report ===" >> report.txt`（末尾に追記）。
-   * 入力：`find /root -name "*.conf" 2> /dev/null`（エラーを捨てて結果だけ表示）。
+   * 入力：`find /root -name ".bash*"`（一般ユーザーで実行：エラー発生を確認）。
+   * 入力：`find /root -name ".bash*" 2> /dev/null`（エラーを捨てて画面をクリーンにする）。
+   * 入力：`sudo find /root -name ".bash*"`（sudoで本物のファイル `/root/.bashrc` を表示）。
 2. **シーン2：パイプライン連携**
    * 入力：`cat /etc/passwd | cut -d: -f1 | sort | head -n 5`
 3. **シーン3：crontab の確認と階層**
@@ -256,24 +260,26 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
    * 入力：`ls -l /etc/cron.daily/`（システム管理用日次 cron スクリプト一覧）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】cat連結・リダイレクト・パイプ・cron（第5章）
-* **タイトル（英）**：Linux Data Streams: File Concatenation, Redirection, Piping, cron (Ch.5)
+* **タイトル（日）**：【Ubuntu Linux】cat連結・エラー破棄・パイプ・cron（第5章）
+* **タイトル（英）**：Linux Data Streams: File Concatenation, 2> /dev/null, Piping, cron (Ch.5)
 * **字幕（CC）テキスト**：
   * [0:00] cat f1 f2 > f3 で複数ファイルを1つに連結 (Concatenate files using cat f1 f2 > f3)
-  * [0:20] > で上書き保存、>> で末尾に追記 (Save with >, append with >>)
-  * [0:40] 2> /dev/null で不要なエラーを捨てる (Discard errors with 2> /dev/null)
+  * [0:20] 2> /dev/null で権限エラーを完全に消去 (Discard permission errors with 2> /dev/null)
+  * [0:40] sudo find で本物のファイルを表示 (View real files using sudo find)
   * [1:00] パイプ | でコマンド同士を繋ぐ (Chain commands together using pipes |)
   * [1:20] crontab -l で登録済みジョブを確認 (Inspect scheduled jobs with crontab -l)
 
 ---
 
 ### 【動画 6】第6章：自作スクリプト・アニメーション・Ubuntu PATH・パッケージ管理
-* **テーマ**：自作スクリプト、罫線素子スピナー、自作関数 `mkcd`、snap/apt 管理
+* **テーマ**：自作スクリプト、罫線素子＆ブレイルスピナー、自作関数 `mkcd`、snap/apt 管理
 
 #### 撮影シーンとコマンド
-1. **シーン1：自作スクリプトと罫線素子スピナー**
-   * 入力：`cat << 'EOF' > spinner.sh ...`（等幅で重心がブレない罫線素子 `SPIN=('─' '│')` を使ったスクリプトを作成）。
-   * 入力：`chmod +x spinner.sh && ./spinner.sh`（スムーズに回転するアニメーション！）。
+1. **シーン1：自作スクリプトとオプション切り替え式スピナー**
+   * 入力：`cat << 'EOF' > spinner.sh ...`（罫線素子 `SPIN=('│' '╱' '╌' '╲')` と `--braille` オプション対応スクリプトを作成）。
+   * 入力：`chmod u+x spinner.sh`
+   * 入力：`./spinner.sh`（デフォルト：幾何学的にブレない罫線素子回転！）。
+   * 入力：`./spinner.sh --braille`（オプション：滑らかな点字ブレイル回転！）。
 2. **シーン2：自作関数 mkcd（スペース安全設計）**
    * 入力：`mkcd "My Project Folder"`（ダブルクォート囲みでもスペース入りでも `dir="$*"` で安全に作成＆移動）。
 3. **シーン3：~/.local/bin で ./ を不要にする**
@@ -284,42 +290,45 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
    * 入力：`sudo apt clean`（OSアップグレード前に不要な deb キャッシュを消去）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】自作スクリプト・罫線アニメ・mkcd・snap（第6章）
-* **タイトル（英）**：Writing Shell Scripts: Spinners, Robust mkcd, and Package Management (Ch.6)
+* **タイトル（日）**：【Ubuntu Linux】自作スクリプト・罫線＆点字スピナー・mkcd・snap（第6章）
+* **タイトル（英）**：Writing Shell Scripts: Advanced Spinners, Robust mkcd, and Snap (Ch.6)
 * **字幕（CC）テキスト**：
-  * [0:00] chmod +x でスクリプトを実行可能にする (Make scripts executable with chmod +x)
-  * [0:20] 罫線素子 ─ │ を使うとブレないスピナーが作れる (Use box-drawing chars for stable spinners)
-  * [0:40] dir="$*" を使った mkcd でスペース入りフォルダも一発作成＆移動 (mkcd handles spaces safely with dir="$*")
+  * [0:00] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
+  * [0:20] 罫線素子 ─ │ やブレイル点字でブレないスピナー (Stable spinners using box-drawing & Braille)
+  * [0:40] dir="$*" を使った mkcd でスペース入りフォルダも一括作成＆移動 (mkcd handles spaces safely with dir="$*")
   * [1:00] ~/.local/bin に置けばどこからでも起動できる (Put scripts in ~/.local/bin for global access)
   * [1:20] snap list や apt clean でパッケージをスマートに管理 (Manage packages cleanly with snap and apt clean)
 
 ---
 
 ### 【動画 7】第7章：通信確認（ip/ping/ss）・リモート同期・ufw
-* **テーマ**：ネットワーク確認、SSH/SCP・rsync転送、ufw ファイアウォール
+* **テーマ**：ネットワーク確認、SSH公開鍵・SCP/rsync転送、ufw ファイアウォール
 
 #### 撮影シーンとコマンド
 1. **シーン1：モダンな状態確認コマンド**
    * 入力：`ip a`（IPアドレス確認）。
    * 入力：`ping -c 3 8.8.8.8`（3回だけ送信して疎通確認）。
    * 入力：`sudo ss -tulpn`（LISTEN状態のポートとプロセス一覧）。
-2. **シーン2：リモートファイル転送（scp / rsync -avz）**
-   * 入力：`scp report.txt user@remote:/tmp/`（SSH経由で暗号化コピー）。
-   * 入力：`rsync -avz project/ user@remote:/backup/project/`（`-z` オプションでWAN転送を圧縮高速化）。
-3. **シーン3：ufw ファイアウォールの安全設定**
+2. **シーン2：SSH公開鍵の生成とリモート転送（scp / rsync -avz -e ssh）**
+   * 入力：`ssh-keygen -t ed25519`（高速で安全な Ed25519 鍵ペアを生成）。
+   * 入力：`scp report.txt user@remote:/tmp/`（ホスト名の後ろにコロン `:` を付けて転送）。
+   * 入力：`rsync -avz -e ssh project/ user@remote:/backup/project/`（`-e ssh` と `-z` 圧縮で差分同期）。
+3. **シーン3：ufw ファイアウォールの安全設定と一時無効化**
    * 入力：`sudo ufw status`
-   * 入力：`sudo ufw allow 22/tcp`（必ずSSHを開ける！）。
+   * 入力：`sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp`（社内LAN/自宅からのSSHのみ許可）。
    * 入力：`sudo ufw allow 80/tcp`
-   * 入力：`sudo ufw status numbered`
+   * 入力：`sudo ufw enable`
+   * 入力：`sudo ufw disable`（切り分け時の無効化）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SCP/rsync転送・ufw（第7章）
-* **タイトル（英）**：Ubuntu Network Essentials: ss, scp, rsync, and ufw (Ch.7)
+* **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SSH鍵・rsync同期・ufw（第7章）
+* **タイトル（英）**：Ubuntu Network Essentials: ss, SSH Keys, rsync, and ufw (Ch.7)
 * **字幕（CC）テキスト**：
   * [0:00] ip a で自分のIPアドレスを確認 (Check your IP address with 'ip a')
   * [0:20] sudo ss -tulpn で待受ポートを一覧表示 (Inspect listening ports with 'ss -tulpn')
-  * [0:40] scp や rsync -avz でリモートサーバーと安全同期 (Sync files to remote servers with scp and rsync)
-  * [1:00] ufw を有効にする前に必ず22番ポートを許可 (Always allow port 22 before enabling ufw)
+  * [0:40] ssh-keygen と rsync -e ssh で安全にリモート同期 (Generate SSH keys and sync files securely)
+  * [1:00] ufw allow from 192.168.1.0/24 でLANからのみSSHを許可 (Restrict SSH access to local subnet)
+  * [1:15] sudo ufw disable で一時的に停止可能 (Temporarily disable ufw when needed)
 
 ---
 

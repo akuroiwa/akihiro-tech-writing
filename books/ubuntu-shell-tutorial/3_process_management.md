@@ -168,6 +168,26 @@ $ sudo systemctl status nginx
 $ sudo systemctl enable nginx
 ```
 
+:::message
+**【実務のTips】`restart` は何も喋らない？ PID で再起動を目視確認する方法**
+Unix コマンドの伝統的な哲学（「沈黙は金 / Rule of Silence」）により、`systemctl restart nginx` は**正常に完了したとき画面に何も出力しません**。
+「本当に再起動されたのか？」を目で確かめたいときは、再起動の前後でメインプロセスの PID を確認するのが実務のプロのテクニックです。
+
+```bash
+# 1. 再起動前のメイン PID を確認 (例: 1200)
+$ systemctl show --property=MainPID --value nginx
+1200
+
+# 2. サービスを再起動（画面には何も出ない）
+$ sudo systemctl restart nginx
+
+# 3. 再起動後のメイン PID を確認 (例: 1450 -> 番号が変わっていれば確実に再起動成功！)
+$ systemctl show --property=MainPID --value nginx
+1450
+```
+`--property=MainPID --value` を指定することで、余計なラベルなしでメインプロセスの PID 番号だけを綺麗に取得できます（`systemctl show nginx | grep PID` とパイプで探すことも可能です）。
+:::
+
 `systemctl status` を打つと、そのサーバーが現在「Active (running)」なのか「Failed」なのか、そしてなぜ起動に失敗したのかという直近のエラーログが画面下部に表示されるため、トラブルシューティングの第一歩として欠かせません。
 
 ---
