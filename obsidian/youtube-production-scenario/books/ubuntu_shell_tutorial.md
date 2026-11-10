@@ -40,21 +40,25 @@
 
 #### サンドボックス一括セットアップ用ワンライナー
 撮影開始前に、以下のコマンド群を端末に貼り付けて実行するだけで、全章のデモに必要なダミー環境が一瞬で整います。
+（※長いプロンプトによる画面圧迫やユーザー名の映り込みを防ぐため、プロンプト短縮 `export PS1` も自動適用されます）
 
 ```bash
-# 1. 撮影用作業ディレクトリの作成と移動
+# 1. プロンプト短縮（画面をスッキリさせ、入力行の視認性を確保）
+export PS1='alice@wonderland:\w\$ '
+
+# 2. 撮影用作業ディレクトリの作成と移動
 mkdir -p ~/demo_workspace/{backup,project}
 cd ~/demo_workspace
 
-# 2. 第5章の cat 連結・パイプ用サンプルの作成
+# 3. 第5章の cat 連結・パイプ用サンプルの作成
 echo -e "=== Linux Daily Report ===\nDate: 2026-11-02" > header.txt
 echo -e "Status: All services operational.\nCPU Load: Normal" > body.txt
 echo -e "banana\napple\norange\napple\ngrape" > fruits.txt
 
-# 3. 第1章・第8章のエディタ・操作用サンプルの作成
+# 4. 第1章・第8章のエディタ・操作用サンプルの作成
 echo -e "Welcome to Ubuntu Terminal!\nPress Ctrl+C to abort." > test.txt
 
-# 4. 第6章の自作コマンド用ディレクトリの確認作成
+# 5. 第6章の自作コマンド用ディレクトリの確認作成
 mkdir -p ~/.local/bin
 
 echo "撮影用デモ環境の準備が完了しました: $(pwd)"
@@ -195,14 +199,19 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 
 ---
 
-### 【動画 3】第3章：プロセス管理（pgrep/pkill）と systemctl
-* **テーマ**：モダンなプロセス制御とサーバー起動・停止（PIDで再起動確認）
+### 【動画 3】第3章：プロセス管理（pgrep/pkill/kill）と systemctl
+* **テーマ**：バックグラウンド実行、誤爆を防ぐプロセス制御（kill / pkill -f）、PIDによる再起動確認
 
 #### 撮影シーンとコマンド
-1. **シーン1：プロセスのバックグラウンド実行とモダン検索**
-   * 入力：`sleep 100 &`（バックグラウンドで開始）。
-   * 入力：`pgrep -a sleep`（PIDと名前を一発抽出）。
-   * 入力：`pkill -f sleep`（名前でスマートに終了）。
+1. **シーン1：プロセスのバックグラウンド実行・複数プロセスの検索・安全な終了**
+   * 事前状態（または入力）：`sleep 3600 &`（既存の別プロセスが動いている状況を作る）。
+   * 入力：`sleep 100 &`（今回のデモ用プロセスをバックグラウンド実行）。
+   * 入力：`pgrep -a sleep`（`sleep 3600` と `sleep 100` の両方が引数付きで表示される）。
+   * 入力：`kill [sleep 100のPID]`（PIDを指定してピンポイントに安全終了させる古典的・確実な方法を実演）。
+   * （再度 `sleep 100 &` を起動した上で）
+   * 入力：`pkill -f 'sleep 100'`（`sleep 3600` を誤爆させずに引数指定で終了させるモダンな方法を実演）。
+   * 入力：`pgrep -a sleep`（`sleep 3600` だけが残り、`sleep 100` だけが確実に消えたことを確認）。
+   * （後片付けとして `pkill -f 'sleep 3600'` で全消去）。
 2. **シーン2：Nginx サービスの管理と PID による再起動確認**
    * 入力：`sudo systemctl status nginx`（状態確認）。
    * 入力：`systemctl show --property=MainPID --value nginx`（再起動前のメイン PID を確認）。
@@ -210,13 +219,14 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
    * 入力：`systemctl show --property=MainPID --value nginx`（PID の変化で確実に再起動されたことを確認！）。
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】プロセス管理（pgrep/pkill）と systemctl（第3章）
-* **タイトル（英）**：Linux Process & Service Management: pgrep, pkill, systemctl (Ch.3)
+* **タイトル（日）**：【Ubuntu Linux】プロセス管理（pgrep/kill/pkill）と systemctl（第3章）
+* **タイトル（英）**：Linux Process & Service Management: pgrep, kill, pkill, systemctl (Ch.3)
 * **字幕（CC）テキスト**：
   * [0:00] コマンド末尾の & でバックグラウンド実行 (Run in background with &)
-  * [0:20] pgrep で目的のプロセスを一発検索 (Find processes cleanly with pgrep)
-  * [0:40] pkill で名前を指定して安全に終了 (Terminate by name using pkill)
-  * [1:00] systemctl restart は沈黙するため PID で再起動を確認する (Verify silent restarts via MainPID)
+  * [0:15] pgrep -a で引数まで含めて複数プロセスを確認 (Inspect processes and arguments with pgrep -a)
+  * [0:35] kill PID で特定のプロセスを安全に終了 (Terminate safely by PID using kill)
+  * [0:50] pkill -f 'sleep 100' で他の sleep を誤爆させずに終了 (Avoid collateral kill with pkill -f)
+  * [1:10] systemctl restart は沈黙するため PID で再起動を確認する (Verify silent restarts via MainPID)
 
 ---
 
