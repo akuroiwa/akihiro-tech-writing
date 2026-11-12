@@ -62,19 +62,80 @@ GUI（X Window System）を一切インストールしない極限まで軽量�
 
 ## コラム 3：オープンソースの深淵：コマンドのソースコードを見てみよう
 
-本書で学んできた `ls`、`cat`、`chmod`、`mkdir` といったコマンド群。
+本書で学んできた `ls`、`cat`、`chmod`、`mkdir` といった基本コマンド群。
 これらは何か「OSの遠い雲の上にある魔法」のように思えるかもしれません。
 
-しかし、実態は違います。**これらもすべて、世界中のオープンソース開発者たちが C言語で書いた「普通のプログラム」** にすぎません。
+しかし、実態は違います。**これらもすべて、世界中のオープンソース開発者たちが書いた「普通のプログラム」** にすぎません。
+そして Ubuntu では、これらのコマンドの「本物のソースコード」を、誰でも簡単な手順で手元に取り寄せて読むことができます。
 
-そして Ubuntu では、これらのコマンドの「本物のソースコード」を、誰でもたった1行のコマンドで手元に取り寄せて読むことができます。
+YouTubeのデモ動画では、現在多くの開発現場で安定稼働している **Ubuntu 24.04 LTS 環境を前提とし、半世紀の歴史を受け継ぐオリジナルの「C言語版 GNU coreutils」** を紹介・実演しています。
 
-### コマンドのソースコードをダウンロードする
-Linux の基本コマンド群は、GNU プロジェクトの **`coreutils`** というパッケージにまとめられています。
+---
+
+### 1. 事前準備：ソースリポジトリ（`deb-src`）の有効化
+
+Ubuntu 24.04 以降では、リポジトリの設定方式が従来の1行形式から **deb822形式（`/etc/apt/sources.list.d/ubuntu.sources`）** に刷新されました。
+標準状態ではバイナリパッケージ（`deb`）のみが有効で、ソースコード取得用リポジトリ（`deb-src`）が無効化されているため、最初にこれを有効化します。
+
+#### 方法A：【推奨】GUI（ソフトウェアとアップデート）で行う方法
+デスクトップ環境をお使いのユーザーや初心者にとって、最も安全でミスがないのが公式のGUI設定画面を使う方法です。
+
+1. アプリケーション一覧から **「ソフトウェアとアップデート (Software & Updates)」** を起動します。
+2. **「Ubuntu のソフトウェア」** タブを開きます。
+3. **「ソースコード (Source code)」** のチェックボックスをオン（有効）にします。
+4. ウィンドウを「閉じる」と、パッケージ情報の再読み込み（リロード）を促されるので、それに従います。
+
+:::message
+**【GUIの裏側】控えファイル（`.save`）と `diff` コマンドによる差分確認**
+GUIで設定を変更すると、システムは安全のため変更前の控えファイルとして **`/etc/apt/sources.list.d/ubuntu.sources.save`** を自動生成します。
+第5章で学んだ差分比較コマンド **`diff`** を使って、何が書き換わったかを確認してみましょう。
 
 ```bash
-# 1. ソースコードのダウンロードを許可するため、deb-src リポジトリを有効化
-# 2. coreutils の C言語ソースコードを手元にダウンロード！
+$ diff -u /etc/apt/sources.list.d/ubuntu.sources.save /etc/apt/sources.list.d/ubuntu.sources
+```
+
+```diff
+--- /etc/apt/sources.list.d/ubuntu.sources.save
++++ /etc/apt/sources.list.d/ubuntu.sources
+@@ -1,6 +1,6 @@
+-Types: deb
++Types: deb deb-src
+ URIs: http://archive.ubuntu.com/ubuntu/
+ Suites: noble noble-updates noble-backports
+ Components: main restricted universe multiverse
+```
+`Types: deb` の末尾に、安全に **`deb-src`** が追加されたことがはっきりと確認できます！
+:::
+
+#### 方法B：【CLI派】テキストエディタで直接編集する方法
+GUIのないサーバー環境（SSH接続時など）では、テキストエディタで直接ファイルを編集します。
+
+```bash
+$ sudo nano /etc/apt/sources.list.d/ubuntu.sources
+```
+ファイル内の `Types: deb` と書かれている部分を、以下のように書き換えて保存します。
+```text
+Types: deb deb-src
+```
+保存後、パッケージリストを更新します。
+```bash
+$ sudo apt update
+```
+
+:::message alert
+**【注意】なぜ `sed` コマンドによる一発置換を推奨しないのか？**
+ネット上の記事では `sudo sed -i '/^Types: /s/$/ deb-src/' ...` のようなワンライナーが紹介されることがあります。
+しかし `sed` は、すでに `deb-src` が含まれている環境で誤って複数回実行すると、`Types: deb deb-src deb-src` のように重複して書き込んでしまうリスク（冪等性の欠如）があります。システムの根幹に関わるリポジトリ設定は、GUIを使うか、エディタで目視確認しながら編集するのが安全です。
+:::
+
+---
+
+### 2. コマンドの C言語ソースコードを手元に取り寄せる
+
+リポジトリ設定が完了したら、作業用ディレクトリで以下のコマンドを実行します。
+
+```bash
+# coreutils のソースコードを手元にダウンロード！
 $ apt source coreutils
 ```
 
@@ -86,11 +147,44 @@ $ ls coreutils-*/src/
 cat.c    chmod.c    cp.c    df.c    du.c    head.c    ls.c    mkdir.c ...
 ```
 
-そこには、私たちが毎日叩いている **`ls.c`** や **`chmod.c`** のソースコードがそのまま並んでいます。
-エディタで `chmod.c` を開くと、第4章で学んだビット演算（`4`, `2`, `1` のスイッチ計算）や、システムコール `chmod()` を呼び出している本物のC言語ロジックを自分の目で確認することができます。
+そこには、私たちが毎日叩いている **`ls.c`** や **`chmod.c`** の本物のソースコードがずらりと並んでいます。
+エディタで `chmod.c` を開くと、第4章で学んだビット演算（`4`, `2`, `1` のスイッチ計算）や、システムコール `chmod()` を呼び出している本物の C言語ロジックを自分の目で確認できます。
 
-自分が使っているツールの裏側をいつでも覗き込み、仕組みを理解し、必要であれば自分で改良すらできる——。
-これこそが、Linux とオープンソースソフトウェアが持つ最大の自由であり、知的な冒険の入り口です。
+---
+
+### 3. 【未来のトレンド】Rust版 coreutils への大移行と Ubuntu 26.04 の現在地
+
+ここで、現代の Linux 界隈で起きている歴史的な大改革をご紹介します。
+長年 UNIX を支えてきた C言語のコードは極めて高速ですが、「メモリの不正アクセスやバッファオーバーフローによるセキュリティ脆弱性」が発生しやすいという課題を抱えていました。
+
+そこで、現代の強力な型システムと**メモリ安全性（Memory Safety）**を保証するプログラミング言語 **Rust** を使って、すべての基本コマンドをゼロから安全に再実装する **uutils (Universal Coreutils) プロジェクト** が世界中で進行しています。
+
+#### ① Ubuntu 26.04 LTS (Resolute) での標準採用
+Ubuntu は **26.04 LTS (Resolute)** において、この Rust 製 coreutils をデフォルトとして本格導入しました。
+パッケージ管理システム（APT）の依存関係を確認すると、従来の構造から大きく進化しています。
+
+- **`coreutils`（メタパッケージ）**：
+  - 依存関係の優先デフォルトが **`coreutils-from-uutils`**（Rust版）に設定されています。
+  - 従来の C言語版を望むユーザーのために **`coreutils-from-gnu`** も選択肢として併存しています。
+- **過渡期のハイブリッド構成**：
+  - 現在の Ubuntu 26.04 における `coreutils-from-uutils` は、まだ完全な 100% Rust 移行ではなく、一部の基盤コマンド（`cp`, `df`, `mv`, `rm`, `true` など、性能や繊細なエッジケースの互換性が極めて重視されるコマンド）については、安定した `gnu-coreutils`（C言語版）のバイナリを維持・併用するハイブリッド構成になっています。
+
+#### ② GNU版（C言語）と uutils版（Rust版）の切り替え方法
+Ubuntu 26.04 以降の環境では、必要に応じてコマンド群のエンジンを簡単に切り替えることができます。
+
+```bash
+# 従来の「C言語・GNU版」に切り替え・復元したい場合
+$ sudo apt install coreutils-from-gnu
+
+# モダンな「Rust・uutils版」に切り替えたい場合
+$ sudo apt install coreutils-from-uutils
+```
+
+#### ③ 今後のロードマップ：Ubuntu 26.10 での完全移行へ
+Canonical（Ubuntu開発元）とコミュニティは、残されたコマンドの互換性テストと最適化を進めており、**Ubuntu 26.10** 頃に向けて、すべてのコアユーティリティを完全に Rust（uutils）へ一本化することを目指しています。
+
+自分が日常的に叩いているコマンドの裏側で、どんな歴史があり、どのような未来へ進化しているのか——。
+これらを追跡し、自分の手元でソースコードを読み解けることこそが、Linux とオープンソースの世界の最大の醍醐味です。
 
 ---
 
@@ -162,6 +256,10 @@ IBM.9111
    [One Thing Well - mkcd-improved](http://onethingwell.org/post/586977440/mkcd-improved)
 7. **aichat (CLI AI Tool)**
    [sigoden/aichat (GitHub)](https://github.com/sigoden/aichat)
+8. **Ubuntu リポジトリ設定（deb822形式）と coreutils 仕様**
+   - [Ubuntu 24.04のリポジトリ設定（deb822形式）の仕組み (Zenn: mtkn1氏)](https://zenn.dev/mtkn1/articles/ubuntu-noble-repository-source)
+   - [Ubuntu Package: coreutils in 26.04 LTS (Resolute)](https://packages.ubuntu.com/resolute/coreutils)
+   - [uutils/coreutils: Cross-platform Rust rewrite of GNU coreutils](https://github.com/uutils/coreutils)
 
 ---
 

@@ -178,6 +178,69 @@ PubkeyAuthentication yes
 ```
 設定を保存後、`sudo systemctl restart ssh` を実行すれば、公開鍵を持たないユーザーからのアクセスを根本から遮断できます。
 
+#### 4. 既存のRSA鍵と新しいEd25519鍵の併用（共存の安心設計）
+「これまでずっと使ってきたRSA鍵（`id_rsa`）がGitHubや既存サーバーに登録されているが、新しいEd25519鍵を作ったら古い鍵が壊れたり使えなくなったりしないだろうか？」という不安を抱く方が少なくありません。
+
+結論から言うと、**RSA鍵とEd25519鍵は完全に共存・併用できます**。古い鍵を削除する必要は一切ありません。
+
+- **クライアントPC側**：`~/.ssh/` ディレクトリの中に `id_rsa` と `id_ed25519` の両方の鍵ペアを何組でも同時に置いておくことができます。
+- **サーバー側 (`authorized_keys`)**：`~/.ssh/authorized_keys` ファイルには、改行区切りで複数の公開鍵をいくらでも登録できます。古いRSA公開鍵の行を残したまま、新しいEd25519公開鍵を末尾に追記すれば、どちらの鍵からでも安全にログインできます。
+- **GitHub等のサービス**：アカウント設定の「SSH Keys」に複数の鍵を登録可能です。RSA鍵を残したままEd25519鍵を追加登録すれば、どの環境からでもシームレスに Git 操作が継続できます。
+
+#### 5. 接続先ごとに鍵やユーザーを自動で切り替える：`~/.ssh/config`
+複数のサーバーを運用したり、個人用GitHubと社内サーバーで異なる鍵を使い分けたい場合、毎回 `ssh -i ~/.ssh/id_xxx user@hostname` と打つのは大変です。
+
+そこでクライアントPC側に **`~/.ssh/config`** 設定ファイル（パーミッション `600`）を作成すると、**ホスト名を指定するだけで、対応する鍵・ユーザー名・ポート番号を自動適用** できます。
+
+```bash
+# 設定ファイルを作成・編集する
+$ nano ~/.ssh/config
+$ chmod 600 ~/.ssh/config    # 自分以外の読み書きを禁止！
+```
+
+```text
+# 1. GitHub用の設定（専用のEd25519鍵を指定）
+Host github.com
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/id_ed25519
+
+# 2. 社内サーバーや自室VPS（外出先からドメイン名で接続）
+Host myserver-domain
+  HostName example.com
+  User akihiro
+  Port 2222
+  IdentityFile ~/.ssh/id_rsa_server
+
+# 3. 自宅LAN内（ローカルIPアドレスで直接接続）
+Host myserver-local
+  HostName 192.168.1.50
+  User akihiro
+  IdentityFile ~/.ssh/id_rsa_server
+```
+
+:::message
+**【実務のTips】`Host` と `HostName` の違いと省略ルール**
+- **`Host`**：自分がターミナルで `ssh myserver-local` と入力するための **「あだ名（エイリアス）」** です。
+- **`HostName`**：実際にパケットを届ける **「本物の宛先（FQDNやIPアドレス）」** です。
+- **省略時の動作**：もし `HostName` 行を省略した場合、SSH は `Host` に指定した文字列をそのまま接続先ホスト名として自動解釈します。
+  そのため、もし後述の `/etc/hosts` 等で名前解決ができている環境であれば、以下のように極めてシンプルに書くことも可能です。
+  ```text
+  Host myserver
+    User akihiro
+    IdentityFile ~/.ssh/id_rsa_server
+  ```
+:::
+
+:::message
+**【確認方法】接続時にどの鍵が使われているかをデバッグ表示する**
+どの鍵が自動選択されているかを目視確認したいときは、**`-v`（verbose / 詳細ログ）** オプションを付けて実行します。
+```bash
+$ ssh -Tv git@github.com
+```
+出力ログの中に `debug1: Offering public key: /home/akihiro/.ssh/id_ed25519` のように、指定した鍵が自動提示されて認証に成功した様子がはっきりと確認できます。
+:::
+
 ### ③ `/etc/hosts` による簡易ネームサーバー代替
 「自宅LAN内のサーバーのIPアドレス（`192.168.1.50`）を毎回覚えるのが面倒！」という場合、ローカルの **`/etc/hosts`** ファイルが簡易的なDNS（ネームサーバー）の役割を果たしてくれます。
 

@@ -141,26 +141,83 @@ $ ./spinner.sh --braille
 しかし、ツールの規模が大きくなり、「複数のオプション（`-v` や `-o file.txt`）を自由な順序で受け取りたい」「ヘルプ（`--help`）を自動生成したい」「数値以外の入力に警告を出したい」といった本格的な要件が出てくると、Bash だけで記述（`getopts` 等）するのはコードが複雑になりがちです。
 
 そうした際、現代のエンジニアは **Python などの汎用スクリプティング言語** で CLI ツールを作成します。
-Python の標準ライブラリである **`argparse`** を使えば、POSIX/GNU 規格に準拠した本格的なコマンドラインインターフェースを数行で定義できます。
+Python の標準ライブラリである **`argparse`** を使えば、POSIX/GNU 規格に準拠した本格的なコマンドラインインターフェースを極めてエレガントに構築できます。
+
+以下のコードを `spinner.py` として保存すれば、外部ライブラリ不要でそのままコピペして実行できます。シェルスクリプトで学んだ「`\b` によるカーソル戻し」やアニメーションロジックを、Python 上でどう表現するかという実践例にもなっています。
 
 ```python
 #!/usr/bin/env python3
+"""
+spinner.py - ターミナルで動くスピナーアニメーション (Python CLI 版)
+"""
+
 import argparse
+import sys
+import time
 
-parser = argparse.ArgumentParser(description="スピナーアニメーションデモ")
 
-# 引数を伴わない ON/OFF スイッチ（真偽値フラグ: action='store_true'）
-# ショートフラグ (-b) とロングフラグ (--braille) の両方を定義
-parser.add_argument("-b", "--braille", action="store_true", help="ブレイル点字パターンを使用する")
+def main():
+    # 1. パーサーの生成とツールの説明文
+    parser = argparse.ArgumentParser(
+        description="ターミナルでぐるぐる回るスピナーアニメーションのデモツール"
+    )
 
-# オプション引数（値）を要求するオプション (整数型)
-parser.add_argument("-c", "--count", type=int, default=20, help="ループ回数")
+    # 2. 引数を伴わない ON/OFF スイッチ（真偽値フラグ: action='store_true'）
+    #    ショートフラグ (-b) とロングフラグ (--braille) の両方を定義
+    parser.add_argument(
+        "-b",
+        "--braille",
+        action="store_true",
+        help="ブレイル点字パターンを使用する (デフォルト: 罫線素子)",
+    )
 
-args = parser.parse_args()
+    # 3. オプション引数（値）を要求するオプション (整数型: type=int)
+    parser.add_argument(
+        "-c",
+        "--count",
+        type=int,
+        default=20,
+        help="アニメーションのループ回数 (デフォルト: 20)",
+    )
 
-if args.braille:
-    print("ブレイルモードで動作します")
-print(f"ループ回数: {args.count}")
+    # 4. 引数の解析を実行（--help 等も自動処理される）
+    args = parser.parse_args()
+
+    # 5. オプションに応じたパターンの切り替え
+    if args.braille:
+        spin = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+        spin_type = "ブレイル点字"
+    else:
+        spin = ["│", "╱", "╌", "╲"]
+        spin_type = "罫線素子"
+
+    sys.stdout.write(f"処理を実行中 ({spin_type})... ")
+    sys.stdout.flush()
+
+    # 6. アニメーションの実行 (\b で1文字戻って上書き)
+    for _ in range(args.count):
+        for s in spin:
+            sys.stdout.write(f"\b{s}")
+            sys.stdout.flush()
+            time.sleep(0.08)
+
+    print("\b完了！")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+# 1. 通常実行（デフォルト：罫線素子パターンで20ループ）
+$ python3 spinner.py
+
+# 2. フラグとオプション引数を指定して実行（ブレイル点字で10ループ）
+$ python3 spinner.py -b -c 10
+# （または python3 spinner.py --braille --count 10 でも可）
+
+# 3. 自動生成された本格マニュアルを確認する
+$ python3 spinner.py --help
 ```
 
 引数なしのフラグ（`store_true`）や、値を受け取るオプション、`-h` / `--help` による自動ヘルプ生成など、第0章で学んだコマンド構文のルールが言語側でそのまま美しく実装できます。シェルスクリプトで手に負えなくなったら Python の `argparse` にステップアップする、という選択肢を覚えておくと開発の視野が一気に広がります。
