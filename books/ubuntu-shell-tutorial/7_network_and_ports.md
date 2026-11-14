@@ -73,12 +73,43 @@ graph LR
 # 自分のネットワークインターフェースとIPアドレスを一覧表示する
 $ ip a
 # （または ip addr と打っても同じ）
-
-1: lo: <LOOPBACK,UP,LOWER_UP> ...
-    inet 127.0.0.1/8 scope host lo    # ローカルループバック
-2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> ...
-    inet 192.168.1.50/24 brd ...      # これがサーバーのIPアドレス！
 ```
+
+しかし、単に `ip a` を打つと、物理アドレス（MACアドレス: `link/ether ...`）や膨大な IPv6 アドレス、仮想ネットワークブリッジ（`lxdbr0` 等）が画面全体を埋め尽くしてしまいます。
+実務での調査や、画面共有・動画配信において「余計な個人情報やハードウェア情報を隠してスッキリ表示したい」場合、以下の実務オプションを使い分けるのがプロのテクニックです。
+
+#### 1. IPv4 アドレスだけをスッキリ表示する：`ip -4 a`
+```bash
+$ ip -4 a
+1: lo: <LOOPBACK,UP,LOWER_UP> ...
+    inet 127.0.0.1/8 scope host lo
+3: wlp2s0: <BROADCAST,MULTICAST,UP,LOWER_UP> ...
+    inet 192.168.1.3/24 brd 192.168.1.255 scope global dynamic noprefixroute wlp2s0
+```
+MACアドレスや長大な IPv6 アドレスが除外され、自分が現在使っているローカル IPv4 アドレス（例: `192.168.1.3`）が一瞬で見分けられます。
+
+#### 2. 表形式（Brief）で1行ずつコンパクトに確認する：`ip -br a`
+```bash
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+wlp2s0           UP             192.168.1.3/24 ...
+lxdbr0           UP             10.60.138.1/24 ...
+```
+`-br`（brief）オプションを付けると、各インターフェース名と状態（UP / DOWN）、割り当てられた IP アドレスが表形式で1行ずつ整理され、極めて視認性が高くなります。
+
+#### 3. 特定のインターフェースだけを指定して確認する：`ip a show dev [名前]`
+```bash
+$ ip a show dev wlp2s0
+```
+
+:::message
+**【雑学】なぜ昔ながらの `eth0` ではなく `wlp2s0` や `enp1s0` なのか？**
+昔の Linux では有線LANを `eth0`、無線LANを `wlan0` と呼んでいました。しかし、USB接続のLANアダプタを抜き差しした際、認識順序によって「起動するたびに名前が入れ替わってしまう」という重大な事故が多発しました。
+そこで現代の Ubuntu では、**Predictable Network Interface Names（予測可能なインターフェース命名規則）** が採用されています。
+- **`en`**（Ethernet / 有線LAN） ＋ **`p1s0`**（PCIバス1のスロット0）
+- **`wl`**（Wireless LAN / 無線Wi-Fi） ＋ **`p2s0`**（PCIバス2のスロット0）
+マザーボード上の物理的なスロット位置に紐付いて名前が決まるため、再起動しても名前が絶対に変わりません。そのため、現代のマシンで `ip a show dev eth0` と打っても `Device "eth0" does not exist.` と返されます。
+:::
 
 ### ② 相手サーバーと通信が繋がっているか確認する：`ping`
 ネットワークトラブルが起きたとき、最初に打つのが **`ping`** です。相手のサーバーに向けてエコーパケットを送信し、返事が返ってくるか（疎通と遅延時間）を測定します。
@@ -187,10 +218,32 @@ PubkeyAuthentication yes
 - **サーバー側 (`authorized_keys`)**：`~/.ssh/authorized_keys` ファイルには、改行区切りで複数の公開鍵をいくらでも登録できます。古いRSA公開鍵の行を残したまま、新しいEd25519公開鍵を末尾に追記すれば、どちらの鍵からでも安全にログインできます。
 - **GitHub等のサービス**：アカウント設定の「SSH Keys」に複数の鍵を登録可能です。RSA鍵を残したままEd25519鍵を追加登録すれば、どの環境からでもシームレスに Git 操作が継続できます。
 
-#### 5. 接続先ごとに鍵やユーザーを自動で切り替える：`~/.ssh/config`
-複数のサーバーを運用したり、個人用GitHubと社内サーバーで異なる鍵を使い分けたい場合、毎回 `ssh -i ~/.ssh/id_xxx user@hostname` と打つのは大変です。
+### ③ `/etc/hosts` による簡易ネームサーバー代替
+「自宅LAN内のサーバーのIPアドレス（`192.168.1.4`）を毎回覚えるのが面倒！」という場合、ローカルの **`/etc/hosts`** ファイルが簡易的なDNS（ネームサーバー）の役割を果たしてくれます。
+
+```bash
+$ sudo nano /etc/hosts
+```
+ファイルの末尾に以下のように1行追記します。
+```text
+192.168.1.4   server-node
+```
+
+直近の追加行を確認したいときは、末尾行を表示する `tail` コマンドが便利です。
+```bash
+$ tail -n 1 /etc/hosts
+192.168.1.4   server-node
+```
+これだけで、以降はIPアドレスの代わりにホスト名 `server-node` で接続できるようになります。
+
+---
+
+### ④ 接続先ごとに鍵や宛先を自動切り替え：`~/.ssh/config`
+
+複数のサーバーを運用したり、個人用GitHubと社内サーバーで異なる鍵を使い分けたい場合、毎回 `ssh -i ~/.ssh/id_demo user@192.168.1.4` や `scp -i ~/.ssh/id_demo ...` と打つのは大変です。
 
 そこでクライアントPC側に **`~/.ssh/config`** 設定ファイル（パーミッション `600`）を作成すると、**ホスト名を指定するだけで、対応する鍵・ユーザー名・ポート番号を自動適用** できます。
+クライアント側の設定ファイルであるため、デーモンのリロードや再起動は一切不要で、保存した瞬間に即座に有効になります。
 
 ```bash
 # 設定ファイルを作成・編集する
@@ -198,87 +251,110 @@ $ nano ~/.ssh/config
 $ chmod 600 ~/.ssh/config    # 自分以外の読み書きを禁止！
 ```
 
+#### IPアドレス指定と `/etc/hosts` 名指定の2つの設定例
+設定ファイル内の **`Host`（コマンドで叩くあだ名）** と **`HostName`（実際の宛先）** の関係を明確に区別するため、以下の2種類のパターンを登録してみましょう。
+
 ```text
-# 1. GitHub用の設定（専用のEd25519鍵を指定）
+# 1. パターン1: HostName に直接 IPアドレス を指定
+Host my-server1
+  HostName 192.168.1.4
+  User akuroiwa
+  IdentityFile ~/.ssh/id_demo
+
+# 2. パターン2: HostName に /etc/hosts で定義したホスト名 を指定
+Host my-server2
+  HostName server-node
+  User akuroiwa
+  IdentityFile ~/.ssh/id_demo
+
+# 3. GitHub用の設定（専用のEd25519鍵を指定）
 Host github.com
   HostName github.com
   User git
   IdentityFile ~/.ssh/id_ed25519
-
-# 2. 社内サーバーや自室VPS（外出先からドメイン名で接続）
-Host myserver-domain
-  HostName example.com
-  User akihiro
-  Port 2222
-  IdentityFile ~/.ssh/id_rsa_server
-
-# 3. 自宅LAN内（ローカルIPアドレスで直接接続）
-Host myserver-local
-  HostName 192.168.1.50
-  User akihiro
-  IdentityFile ~/.ssh/id_rsa_server
 ```
 
 :::message
-**【実務のTips】`Host` と `HostName` の違いと省略ルール**
-- **`Host`**：自分がターミナルで `ssh myserver-local` と入力するための **「あだ名（エイリアス）」** です。
-- **`HostName`**：実際にパケットを届ける **「本物の宛先（FQDNやIPアドレス）」** です。
-- **省略時の動作**：もし `HostName` 行を省略した場合、SSH は `Host` に指定した文字列をそのまま接続先ホスト名として自動解釈します。
-  そのため、もし後述の `/etc/hosts` 等で名前解決ができている環境であれば、以下のように極めてシンプルに書くことも可能です。
-  ```text
-  Host myserver
-    User akihiro
-    IdentityFile ~/.ssh/id_rsa_server
-  ```
+**【実務のTips】`Host` と `HostName` の明確な役割分担**
+- **`Host`**：自分がターミナルで `ssh my-server1` と入力するための **「呼び出し用の識別名（エイリアス）」** です。
+- **`HostName`**：実際にSSHパケットを届ける **「本物の宛先（IPアドレスまたはFQDN/ホスト名）」** です。
+- **省略時の動作**：もし `HostName` 行を省略した場合、SSH は `Host` に書かれた文字列そのものを実際の宛先として解釈します。
 :::
+
+これにより、手動で毎回 `-i` やユーザー名を打つ必要がなくなります。
+```bash
+# IP直接指定の my-server1 へ一発ログイン！
+$ ssh my-server1
+
+# /etc/hosts 経由の my-server2 へ一発ログイン！
+$ ssh my-server2
+```
 
 :::message
 **【確認方法】接続時にどの鍵が使われているかをデバッグ表示する**
 どの鍵が自動選択されているかを目視確認したいときは、**`-v`（verbose / 詳細ログ）** オプションを付けて実行します。
 ```bash
-$ ssh -Tv git@github.com
+$ ssh -Tv my-server1
 ```
-出力ログの中に `debug1: Offering public key: /home/akihiro/.ssh/id_ed25519` のように、指定した鍵が自動提示されて認証に成功した様子がはっきりと確認できます。
+出力ログの中に `debug1: Offering public key: /home/akihiro/.ssh/id_demo` のように、指定した鍵が自動提示されて認証に成功した様子がはっきりと確認できます。
 :::
 
-### ③ `/etc/hosts` による簡易ネームサーバー代替
-「自宅LAN内のサーバーのIPアドレス（`192.168.1.50`）を毎回覚えるのが面倒！」という場合、ローカルの **`/etc/hosts`** ファイルが簡易的なDNS（ネームサーバー）の役割を果たしてくれます。
+---
 
-```bash
-$ sudo nano /etc/hosts
-```
-ファイルの末尾に以下のように1行追記します。
-```text
-192.168.1.50   myserver
-```
-これだけで、以降はIPアドレスの代わりにホスト名で接続できるようになります。
-```bash
-$ ssh akihiro@myserver    # IPを打たなくても一撃で接続できる！
-```
-
-### ④ `scp`：ネットワーク越しのファイルコピー
+### ⑤ `scp`：ネットワーク越しのファイル・ディレクトリコピー
 ローカルとリモートサーバーの間で、暗号化通信（SSH）を使って安全にファイルを転送するコマンドです。
 
 :::message
 **【重要】リモートパスの指定には「コロン（`:`）」を付ける**
-`ssh` では `akihiro@myserver` と指定しますが、`scp` や後述の `rsync` では、ホスト名の後ろに **コロン `:`** を付けてリモート側のパスを記述します。コロンを忘れると、カレントディレクトリに `akihiro@myserver` という名前のローカルファイルが作られてしまうので注意しましょう。
+`ssh` では `my-server1` と指定しますが、`scp` や `rsync` では、ホスト名の後ろに **コロン `:`** を付けてリモート側のパスを記述します。コロンを忘れると、カレントディレクトリに `my-server1` という名前のローカルファイルが作られてしまうので注意しましょう。
 :::
 
-```bash
-# 単一ファイルをリモートサーバーへ転送（ホスト名の後にコロン！）
-$ scp local_file.txt akihiro@myserver:/home/akihiro/
-
-# ディレクトリを丸ごと再帰的に転送（-r オプション）
-$ scp -r my_project/ akihiro@myserver:/home/akihiro/
-```
-
-### ⑤ `rsync` によるリモート同期と `-e ssh` オプション
-第1章で触れた `rsync` は、リモートサーバーとの間で「差分（変更されたファイルだけ）」を高速に同期する実務の最強ツールです。
+#### 1. 鍵を手動指定してディレクトリを丸ごと転送する（基本）
+設定ファイルを使わない場合は、`-i` で鍵を指定し、ディレクトリを再帰的に送るため **`-r`（recursive）** オプションを付けます。
 
 ```bash
-# リモートサーバーへ差分同期（ホスト名の後にコロン！）
-$ rsync -avz my_project/ akihiro@myserver:/home/akihiro/my_project/
+# 作業ディレクトリ ~/demo_workspace をリモートへ丸ごと転送
+$ scp -i ~/.ssh/id_demo -r ~/demo_workspace akuroiwa@192.168.1.4:~/
 ```
+
+#### 2. `~/.ssh/config` を活用してスマートに転送する
+あらかじめ `~/.ssh/config` を設定しておけば、`-i` もユーザー名も不要になり、一行でスッキリ転送できます。
+
+```bash
+$ scp -r ~/demo_workspace my-server1:~/
+```
+
+---
+
+### ⑥ `rsync` によるリモート同期と差分の可視化（`-v`）
+第1章で触れた **`rsync`** は、リモートサーバーとの間で「差分（変更されたファイルだけ）」を高速に同期する実務の最強ツールです。
+
+```bash
+# 作業ディレクトリをリモートサーバーへ差分同期
+$ rsync -avz ~/demo_workspace my-server1:~/
+```
+
+よく使われる **`-avz`** オプションには、実務で重要な意味があります。
+- **`-a`（archive）**：パーミッション、所有者、タイムスタンプを完全に保持したまま再帰コピーする。
+- **`-v`（verbose）**：同期中のファイル名を詳細に画面表示する。
+- **`-z`（compress / 圧縮転送）**：転送中にデータをリアルタイム圧縮する。
+
+#### 【実演】差分転送の威力を目視確認する
+`rsync` の最大の強みは「変更があったファイルだけを送る」点にあります。ローカルのファイルを1行更新して再同期してみましょう。
+
+```bash
+# 1. ローカルの日報ファイルに更新を追記する
+$ echo "=== Update: Backup completed successfully ===" >> ~/demo_workspace/report.txt
+
+# 2. 再び rsync を実行する
+$ rsync -avz ~/demo_workspace my-server1:~/
+sending incremental file list
+demo_workspace/report.txt
+
+sent 420 bytes  received 35 bytes  910.00 bytes/sec
+total size is 1,250  speedup is 2.75
+```
+`-v`（詳細表示）のおかげで、画面上に **更新された `report.txt` だけが抽出されて送信された** ことが一目で分かります！ すでに同期済みの他のファイルは一切再送されないため、回線帯域と時間を大幅に節約できます。
 
 よく使われる **`-avz`** オプションには、実務で重要な意味があります。
 - **`-a`（archive）**：パーミッション、所有者、タイムスタンプを完全に保持したまま再帰コピーする。
@@ -347,16 +423,16 @@ Command may disrupt existing ssh connections. Proceed with operation (y|n)? y
 Firewall is active and enabled on system startup
 ```
 
-### ③ 設定状況を番号付きで確認する
+### ③ 設定状況を番号付きで確認する（`status numbered`）
+実務で最も多用されるのが、各ルールに番号（インデックス）を振って表示する **`numbered`** オプションです。
+
 ```bash
 $ sudo ufw status numbered
 Status: active
 
      To                         Action      From
      --                         ------      ----
-[ 1] 22/tcp                     ALLOW IN    Anywhere
-[ 2] 80/tcp                     ALLOW IN    Anywhere
-[ 3] 443/tcp                    ALLOW IN    Anywhere
+[ 1] 22/tcp                     ALLOW IN    192.168.1.0/24
 ```
 
 ### ④ 特定の IP アドレス範囲（サブネット）からのみ許可する
@@ -368,21 +444,50 @@ $ sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
 ```
 - **`/24`（サブネットマスク）**：先頭の24ビット（`192.168.1.`）が一致する同一LAN内の全マシンを指します。実務におけるセキュリティ対策の基本テクニックです。
 
-### ⑤ 不要になったルールの削除と一時無効化（`disable`）
-開発テスト用のポート（例: 8080）を閉じたくなった場合は、ルール番号を指定して削除します。
+### ⑤ Webポート（80/tcp）の追加と番号指定での安全削除
+実務で新しいサービス（Webサーバー等）を一時的に公開し、作業終了後に片付ける実践的なフローです。
 
 ```bash
-$ sudo ufw delete 2    # 2番のルールを削除
+# 1. Web用の 80番ポートを新しく許可する
+$ sudo ufw allow 80/tcp
+Rule added
+Rule added (v6)
+
+# 2. 番号付きで状態を確認（2番と3番に 80/tcp が追加されたことを確認）
+$ sudo ufw status numbered
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    192.168.1.0/24
+[ 2] 80/tcp                     ALLOW IN    Anywhere
+[ 3] 80/tcp (v6)                ALLOW IN    Anywhere (v6)
+
+# 3. 不要になったルールを番号指定で削除する
+$ sudo ufw delete 2
+Deleting:
+ allow 80/tcp
+Proceed with operation (y|n)? y
+Rule deleted
 ```
 
-また、「ネットワークが繋がらないトラブルの原因がファイアウォールにあるか切り分けたい」という場合、一時的にファイアウォールを全面解除（無効化）できます。
+:::message
+**【実務のTips】ufw の即時反映性とデフォルト拒否ポリシー**
+1. **リロードは一切不要（即時カーネル反映）**：
+   `ufw allow` や `ufw delete` を実行した瞬間、裏で動いている Linux カーネルのパケットフィルタリング（nftables / Netfilter）にルールがダイレクトに書き込まれます。`sudo ufw reload` を叩く必要はなく、1秒のタイムラグもなく即座に反映されます。
+2. **デフォルト拒否（Default: deny incoming）**：
+   「明示的に遮断する `deny` ルールを書かなくて大丈夫なのか？」と心配になるかもしれませんが、ufw は標準で **「すべての外部からの受信（incoming）を拒否し、内部からの送信（outgoing）を許可する」** という堅牢な基本ポリシーを持っています。明示的に `allow` していないポートは、最初からすべて自動的に遮断されています。
+:::
+
+### ⑥ トラブル切り分け時の一時無効化（`disable`）
+「ネットワークが繋がらない原因がファイアウォールにあるのか、それともサーバー自体の設定ミスなのか」を切り分けたい場合、一時的にファイアウォールを全面解除（無効化）できます。
 
 ```bash
 # ファイアウォールを一時的に停止する
 $ sudo ufw disable
 Firewall stopped and disabled on system startup
 
-# 原因調査完了後、忘れずに再有効化する
+# 原因調査・切り分け完了後、忘れずに再有効化する
 $ sudo ufw enable
 ```
 

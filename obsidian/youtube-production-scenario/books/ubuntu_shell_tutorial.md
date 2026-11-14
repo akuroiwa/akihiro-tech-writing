@@ -311,34 +311,46 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 
 ---
 
-### 【動画 7】第7章：通信確認（ip/ping/ss）・リモート同期・ufw
-* **テーマ**：ネットワーク確認、SSH公開鍵・SCP/rsync転送、ufw ファイアウォール
+### 【動画 7】第7章：通信確認（ip/ss）・SSH config・rsync差分・ufw
+* **テーマ**：個人情報保護のネットワーク確認、SSH鍵共存と config 自動化（my-server1 / my-server2）、rsync差分転送、ufw ポート追加＆安全削除
 
 #### 撮影シーンとコマンド
-1. **シーン1：モダンな状態確認コマンド**
-   * 入力：`ip a`（IPアドレス確認）。
+1. **シーン1：個人情報を保護しつつネットワーク状態を確認する**
+   * 入力：`ip -4 a`（MACアドレスや長大なIPv6を隠し、ローカルIPv4だけをスッキリ表示）。
+   * 入力：`ip -br a`（Brief表形式で各インターフェースの状態とIPを1行ずつ確認）。
+   * 入力：`tail -n 1 /etc/hosts`（名前解決 `192.168.1.4  server-node` を確認）。
    * 入力：`ping -c 3 8.8.8.8`（3回だけ送信して疎通確認）。
    * 入力：`sudo ss -tulpn`（LISTEN状態のポートとプロセス一覧）。
-2. **シーン2：SSH公開鍵の生成とリモート転送（scp / rsync -avz -e ssh）**
-   * 入力：`ssh-keygen -t ed25519`（高速で安全な Ed25519 鍵ペアを生成）。
-   * 入力：`scp report.txt user@remote:/tmp/`（ホスト名の後ろにコロン `:` を付けて転送）。
-   * 入力：`rsync -avz -e ssh project/ user@remote:/backup/project/`（`-e ssh` と `-z` 圧縮で差分同期）。
-3. **シーン3：ufw ファイアウォールの安全設定と一時無効化**
-   * 入力：`sudo ufw status`
-   * 入力：`sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp`（社内LAN/自宅からのSSHのみ許可）。
-   * 入力：`sudo ufw allow 80/tcp`
-   * 入力：`sudo ufw enable`
-   * 入力：`sudo ufw disable`（切り分け時の無効化）。
+2. **シーン2：鍵の共存と、手動 `-i` 指定による接続・転送の手間**
+   * 入力：`ls -l ~/.ssh/`（既存の `id_rsa` がある状態を確認）。
+   * 入力：`ssh-keygen -t ed25519 -f ~/.ssh/id_demo`（デモ用 Ed25519 鍵ペアを生成）。
+   * 入力：`ssh -i ~/.ssh/id_demo akuroiwa@192.168.1.4`（手動 `-i` で接続確認 → `exit`）。
+   * 入力：`scp -i ~/.ssh/id_demo -r ~/demo_workspace akuroiwa@192.168.1.4:~/`（手動 `-i` でディレクトリ丸ごと転送）。
+3. **シーン3：`~/.ssh/config` による自動化（my-server1 と my-server2）**
+   * 入力：`cat ~/.ssh/config`（IP直接指定の `my-server1` と、/etc/hosts指定の `my-server2` を表示）。
+   * 入力：`ssh my-server1`（IP直接指定版へ一発ログイン → `exit`）。
+   * 入力：`ssh my-server2`（/etc/hosts経由版へ一発ログイン → `exit`）。
+   * 入力：`ssh -Tv my-server1`（`-v` で指定した鍵 `id_demo` が自動提示される様子を確認）。
+4. **シーン4：`rsync` による差分転送（`-v` の視覚効果）**
+   * 入力：`echo "=== Update: Backup completed ===" >> ~/demo_workspace/report.txt`（ローカルで差分を発生）。
+   * 入力：`rsync -avz ~/demo_workspace my-server1:~/`（更新された `report.txt` だけが画面上に転送表示される様子を可視化！）。
+5. **シーン5：ufw ファイアウォールの安全なポート追加と番号指定削除**
+   * 入力：`sudo ufw status numbered`（既存のルール番号を確認）。
+   * 入力：`sudo ufw allow 80/tcp`（Web用の 80番ポートを追加）。
+   * 入力：`sudo ufw status numbered`（80番が追加されたことを確認）。
+   * 入力：`sudo ufw delete [80番の番号]`（追加したルールを番号指定でサクッと削除）。
+   * 入力：`sudo ufw status numbered`（元通りになったことを確認）。
+   * （※セキュリティ保護のため、サーバー側の `authorized_keys` 編集シーンは画面に映さずカット）
 
 #### YouTube メタデータ
-* **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SSH鍵・rsync同期・ufw（第7章）
-* **タイトル（英）**：Ubuntu Network Essentials: ss, SSH Keys, rsync, and ufw (Ch.7)
+* **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SSH config・rsync差分・ufw（第7章）
+* **タイトル（英）**：Ubuntu Network Essentials: ip, SSH config, rsync, and ufw (Ch.7)
 * **字幕（CC）テキスト**：
-  * [0:00] ip a で自分のIPアドレスを確認 (Check your IP address with 'ip a')
-  * [0:20] sudo ss -tulpn で待受ポートを一覧表示 (Inspect listening ports with 'ss -tulpn')
-  * [0:40] ssh-keygen と rsync -e ssh で安全にリモート同期 (Generate SSH keys and sync files securely)
-  * [1:00] ufw allow from 192.168.1.0/24 でLANからのみSSHを許可 (Restrict SSH access to local subnet)
-  * [1:15] sudo ufw disable で一時的に停止可能 (Temporarily disable ufw when needed)
+  * [0:00] ip -4 a や ip -br a で余計な情報を隠して確認 (Inspect IPs cleanly with 'ip -4 a' & 'ip -br a')
+  * [0:20] ssh -i で鍵を手動指定して接続・転送 (Connect and transfer with manual 'ssh -i')
+  * [0:40] ~/.ssh/config で my-server1 / my-server2 へ一発接続 (Auto-connect via config: IP & host aliases)
+  * [1:00] rsync -avz で変更ファイルだけを差分転送 (Sync only modified files efficiently with rsync)
+  * [1:20] ufw allow 80/tcp で追加し番号指定で安全削除 (Add port 80 in ufw and delete safely by number)
 
 ---
 
