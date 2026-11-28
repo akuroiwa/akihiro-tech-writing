@@ -130,3 +130,10 @@ AIエージェント（Antigravity/agy）の使用制限を考慮し、以下の
   * [ZennのMarkdown記法一覧](https://zenn.dev/zenn/articles/markdown-guide)
   * [Zennのスラッグ(slug)とは](https://zenn.dev/zenn/articles/what-is-slug)
   * [Zenn CLIで記事・本を管理する方法](https://zenn.dev/zenn/articles/zenn-cli-guide)
+
+### ⑤ Node.js バージョン管理と .nvmrc（ERR_REQUIRE_ESM 対策）
+* **zenn-cli の Node.js バージョン要件**:
+  * `zenn-cli@0.5.15` 以降は Node.js `v22.12.0` 以上を要求する。システムの Node.js が古い場合（例: `v22.11.0`）、`sanitize-html` 等の依存モジュールで `ERR_REQUIRE_ESM` が発生し、プレビューサーバーが起動しない。
+* **.nvmrc による LTS 版への自動切り替え**:
+  * プロジェクトルートに `.nvmrc`（`lts/*`）が設定されている。
+  * プレビューや記事・本の管理作業を行う前に、ターミナルで **`nvm use`**（または `source ~/.nvm/nvm.sh && nvm use`）を実行することで、システム標準に関わらず即座に最新 LTS 版 Node.js に切り替わる。
