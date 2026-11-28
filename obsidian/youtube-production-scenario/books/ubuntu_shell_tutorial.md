@@ -1,11 +1,42 @@
 # YouTube動画制作シナリオ＆多言語メタデータ集
 ## 『実務で迷わない！Ubuntuシェル＆コマンドライン入門』
 
-本書の各章に対応した、**1〜2分程度のショートデモ動画（無音・多言語字幕対応）** を制作するための実務用シナリオ集です。
+本書の各章に対応した、**1〜2分程度のショートデモ動画（無音・多言語字幕対応）** を制作・公開するための実務用シナリオおよび運用ドキュメント集です。
 
 ---
 
-## 1. 動画制作の全体設計・ワークフロー
+## 1. 公開動画＆再生リスト URL 一覧
+
+### ① YouTube 再生リスト
+* **日本語版プレイリスト**：
+  [『実務で迷わない！Ubuntuシェル＆コマンドライン入門』(YouTube)](https://www.youtube.com/playlist?list=PLfdnI9Z7yNCg)
+  - 説明文：
+    > 『実務で迷わない！Ubuntuシェル＆コマンドライン入門』の解説・実演動画シリーズです。
+    > ※音声はありません。画面右下の字幕（CC）を有効にしてご覧ください。
+* **英語版プレイリスト (English)**：
+  [Practical Ubuntu Linux CLI & Shell Guide (YouTube)](https://www.youtube.com/playlist?list=PLb-nH-iXrp7A)
+  - 説明文：
+    > Video demonstrations for "Practical Ubuntu Linux CLI & Shell Guide".
+    > *No audio. Please turn on subtitles (CC) at the bottom right of the player.*
+  - ※YouTubeの仕様上、再生リストの言語設定を行おうとするとポッドキャスト連絡先設定が要求される不具合・制限を回避するため、日本語用と英語用で別々の再生リストを作成・運用しています。
+
+### ② 各章の個別動画リンク一覧
+
+| 章 | タイトル（日） | YouTube URL |
+| :---: | :--- | :--- |
+| **動画 0** | 【Ubuntu Linux】Tabキー補完と man コマンドの基本（第0章） | https://youtu.be/ot5FYxgKHS4 |
+| **動画 1** | 【Ubuntu Linux】フリーズ脱出・mkdir -p・神技 sudo !!（第1章） | https://youtu.be/eZd3-S_IY3Q |
+| **動画 2** | 【Ubuntu Linux】容量確認（df / du）と less ページャ操作（第2章） | https://youtu.be/MLufR5VClr0 |
+| **動画 3** | 【Ubuntu Linux】プロセス管理（pgrep/kill/pkill）と systemctl（第3章） | https://youtu.be/PJIDzTeL9V8 |
+| **動画 4** | 【Ubuntu Linux】chmod 755の仕組みと /tmp の特殊権限（第4章） | https://youtu.be/j5vGmr0J9vc |
+| **動画 5** | 【Ubuntu Linux】cat連結・エラー破棄・パイプ・cron（第5章） | https://youtu.be/stPTas_EGOI |
+| **動画 6** | 【Ubuntu Linux】自作スクリプト・罫線＆点字スピナー・mkcd・snap（第6章） | https://youtu.be/m-ttzFiYYpY |
+| **動画 7** | 【Ubuntu Linux】通信確認（ip/ss）・SSH config・rsync差分・ufw（第7章） | https://youtu.be/CeicOApIWbU |
+| **動画 8** | 【Ubuntu Linux】端末Emacs・tr文字置換・C言語ソース探訪（第8章） | https://youtu.be/kkGOWiXyUVk |
+
+---
+
+## 2. 動画制作の全体設計・撮影編集Tips
 
 ### ① 撮影・編集の基本ルール
 * **音声**：**原則無音（BGMなし、または静かな環境音のみ）**
@@ -116,14 +147,63 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 4. **撮影時の効果**：
    - ターミナル操作中に押下した `Ctrl`、`Alt`、`Tab` などの修飾キーやキー入力が画面上にオンスクリーン表示され、初心者視聴者にとっても「今何のキーを押したのか」が一目で理解できるようになります。
 
+### ⑤ 編集・出力時の解像度・アスペクト比と縞模様（モアレ）の知見
+
+OpenShot Video Editor や各種動画編集ソフトでターミナル動画をレンダリングする際、以下の実践的な知見が得られました。
+
+1. **解像度の非整数倍スケーリングによる縞模様（モアレ）の発生**:
+   - ノートPC等の標準画面（1366 × 768）で撮影した動画を、編集ソフトで HD 720p（1280 × 720）に出力すると、横幅の縮小率（1366 / 1280 ≈ 1.067倍）が非整数倍になります。
+   - このリサンプリング（補間処理）によって、ターミナルの1ピクセル単位の細いフォントや罫線素子に干渉縞（モアレ / 縞模様）やかすかな滲みが発生します。
+2. **独自プロファイル（1360 × 768）による改善**:
+   - 1366 × 768 そのままだと、動画コーデック（H.264）のブロック分割単位（8または16の倍数：1366は16で割り切れない）の都合により、右端の映像が乱れる現象が発生します。
+   - 16の倍数である **1360 × 768** の独自プロファイルに調整することで、右端の乱れを解消し、より安定した出力を得ることができます。
+3. **動画作り直しの要否に関する判断基準**:
+   - 多少の縞模様が存在していても、文字やコマンドが読めないレベルでなければ、**動画を作り直す必要はありません**。
+   - YouTube 側の再エンコード処理や、スマートフォン等の小型ディスプレイでの縮小表示によって、視覚的には十分にクリアで読みやすい状態が保たれるため、現行の 720p / MP4 出力のままで実用上全く問題ありません。
+
+### ⑥ SRT 字幕ファイルの仕様とミリ秒ルール
+
+本シリーズの字幕ファイルは、すべて標準的な SubRip（`.srt`）形式で作成・ダウンロード済みです。
+
+1. **ミリ秒表記（`,000`）の必須ルール**:
+   - SRT 規格では、タイムコードの書式が `hh:mm:ss,ms` と定められており、**ミリ秒がゼロの場合でも `,000` を必ず明記** する必要があります（例: `00:00:10,000 --> 00:00:14,000`）。
+   - カンマやミリ秒を省略した形式（`00:00:10` 等）では、YouTube Studio で取り込みエラーになるか時刻が正しく解釈されません。
+2. **表示時間の設計**:
+   - 原則として **1字幕あたり 4.0秒** の表示時間を確保しています。
+   - 次の字幕との間隔が短い箇所（4.3秒未満）は、字幕同士が重なってチラつかないよう、**「次の字幕開始時刻の 0.3秒前」** で自動的に切り替える安全設計にしています。
+3. **作成済み字幕ファイル（全18ファイル）**:
+   - `ch00_tab-completion-and-man-pages.{ja,en}.srt`
+   - `ch01_ctrl-c-mkdir-and-sudo-bang-bang.{ja,en}.srt`
+   - `ch02_df-du-and-less-pager.{ja,en}.srt`
+   - `ch03_pgrep-pkill-kill-and-systemctl.{ja,en}.srt`
+   - `ch04_chmod-755-and-sticky-bit.{ja,en}.srt`
+   - `ch05_cat-redirect-pipe-and-cron.{ja,en}.srt`
+   - `ch06_shell-scripts-spinners-mkcd-and-snap.{ja,en}.srt`
+   - `ch07_ip-ssh-config-rsync-and-ufw.{ja,en}.srt`
+   - `ch08_terminal-emacs-tr-and-coreutils-source.{ja,en}.srt`
+
+### ⑦ 個人情報保護と YouTube Studio 設定の注意点
+
+1. **動画内の個人情報漏洩チェックリスト**:
+   - **プロンプト**: 冒頭の `export PS1='alice@wonderland:\w\$ '` で実機のユーザー名・ホスト名・パスを隠蔽。
+   - **ネットワーク**: `ip -4 a` や `ip -br a` を使用し、物理MACアドレスや長大なIPv6（GUA）の映り込みを回避。
+   - **SSH/サーバー情報**: `ssh -Tv` などの詳細デバッグ出力は、内部の鍵パスやユーザー名、フィンガープリントが大量に出力されるため動画内での表示は避ける。
+   - **サーバー側認証ファイル**: `~/.ssh/authorized_keys` の中身（公開鍵ハッシュ）も画面に映さずカット。
+2. **YouTube Studio の言語・字幕設定トラブル回避**:
+   - **動画の元言語設定**: 「動画の言語」が未設定だと英語字幕の追加ができないトラブルが発生するため、必ず「動画の言語：日本語」を明示設定する。
+   - **FCC規制申告**: 「このコンテンツはアメリカのテレビで放送されたことがありません」を選択しても字幕追加機能には影響しない。
+   - **概要欄・タイトルの多言語対応**: 日本語版と英語版を併記せず、YouTube Studio の多言語機能を利用してそれぞれの言語設定画面に入力する。
+
 ---
 
-## 2. 各章ごとの撮影シナリオ＆字幕（テロップ）台本
+## 3. 各章ごとの撮影シナリオ＆字幕（テロップ）台本
 
 ---
 
 ### 【動画 0】はじめに：Tab補完とマニュアル検索
 * **テーマ**：入力の手間を9割省くTab補完と、コマンド仕様の調べ方
+* **YouTube URL**：https://youtu.be/ot5FYxgKHS4
+* **SRTファイル**：`ch00_tab-completion-and-man-pages.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：Tabキーによる自動補完**
@@ -137,20 +217,25 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 * **タイトル（日）**：【Ubuntu Linux】Tabキー補完と man コマンドの基本（第0章）
 * **タイトル（英）**：Ubuntu Linux CLI: Tab Completion & Man Page Sections (Ch.0)
 * **概要欄（日）**：
-  Ubuntuシェル入門の導入編。入力の手間を省くTab自動補完と、manコマンドのセクション番号の使い分けを1分で実演します。
+  Ubuntuシェル入門の導入編。入力の手間を省くTab自動補完と、manコマンドのセクション番号の使い分けを実演します。
+  ※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
   テキスト教材（Zenn Book）：https://zenn.dev/...
 * **概要欄（英）**：
   Quick demonstration of Tab completion and man command sections in Ubuntu Linux.
+  *This video has no audio. Please enable subtitles (CC) to follow along.*
+  Companion Guide (Zenn Book): https://zenn.dev/...
 * **字幕（CC）テキスト**：
-  * [0:00] 入力の手間を減らすTab補完 (Save typing with Tab completion)
-  * [0:15] Tabキーを1回押すと自動補完 (Press Tab once to autocomplete)
-  * [0:30] Tabキーを2回押すと候補一覧 (Press Tab twice to list candidates)
-  * [0:45] man 1 (コマンド) と man 5 (設定ファイル) (man 1 for commands, man 5 for configs)
+  * [00:00:09,000] 入力の手間を減らすTab補完 (Save typing with Tab completion)
+  * [00:00:17,000] Tabキーを1回押すと自動補完 (Press Tab once to autocomplete)
+  * [00:00:33,000] Tabキーを2回押すと候補一覧 (Press Tab twice to list candidates)
+  * [00:01:30,000] man 1 (コマンド) と man 5 (設定ファイル) (man 1 for commands, man 5 for configs)
 
 ---
 
 ### 【動画 1】第1章：パニック脱出とディレクトリ移動・履歴
 * **テーマ**：フリーズからの脱出、`cd -`、神ワザ `sudo !!`
+* **YouTube URL**：https://youtu.be/eZd3-S_IY3Q
+* **SRTファイル**：`ch01_ctrl-c-mkdir-and-sudo-bang-bang.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：緊急脱出と一時退避**
@@ -167,18 +252,22 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】フリーズ脱出・mkdir -p・神技 sudo !!（第1章）
 * **タイトル（英）**：Linux Terminal Basics: Ctrl+C, mkdir -p, and sudo !! (Ch.1)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] 暴走処理は Ctrl+C で強制中断 (Interrupt running processes with Ctrl+C)
-  * [0:20] Ctrl+Z で一時停止、fg で復帰 (Suspend with Ctrl+Z, resume with fg)
-  * [0:40] cd - で直前のディレクトリに戻る (Use 'cd -' to return to previous directory)
-  * [0:50] mkdir -p foo/bar/baz && cd "$_" で深い階層も一括作成＆即移動 (mkdir -p and cd "$_" for deep directories)
-  * [1:05] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
-  * [1:20] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
+  * [00:00:10,000] 暴走処理は Ctrl+C で強制中断 (Interrupt running processes with Ctrl+C)
+  * [00:00:39,000] Ctrl+Z で一時停止、fg で復帰 (Suspend with Ctrl+Z, resume with fg)
+  * [00:02:40,000] cd - で直前のディレクトリに戻る (Use 'cd -' to return to previous directory)
+  * [00:02:49,000] mkdir -p foo/bar/baz && cd "$_" で深い階層も一括作成＆即移動 (mkdir -p and cd "$_" for deep directories)
+  * [00:03:02,000] cp -rf でフォルダを一括強制コピー (Copy directories recursively and without prompt with cp -rf)
+  * [00:03:47,000] 権限エラーは sudo !! でやり直す (Fix permission denied with 'sudo !!')
 
 ---
 
 ### 【動画 2】第2章：容量確認（df/du）とファイル閲覧（less）
 * **テーマ**：`df` と `du` の使い分け、Vimキーで操作する `less`
+* **YouTube URL**：https://youtu.be/MLufR5VClr0
+* **SRTファイル**：`ch02_df-du-and-less-pager.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：ディスク容量の調査**
@@ -191,25 +280,29 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】容量確認（df / du）と less ページャ操作（第2章）
 * **タイトル（英）**：Ubuntu Storage & File Viewing: df, du, and less (Ch.2)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] df -h でディスク全体の空きを確認 (Check overall disk space with df -h)
-  * [0:25] du -sh * でフォルダごとの容量を特定 (Find large folders with du -sh *)
-  * [0:50] less は Vim と同じ j/k でスクロール (Scroll in less using Vim keys: j/k)
-  * [1:15] tail -f でログをリアルタイム監視 (Monitor logs in real-time with tail -f)
+  * [00:00:00,000] df -h でディスク全体の空きを確認 (Check overall disk space with df -h)
+  * [00:00:12,000] du -sh * でフォルダごとの容量を特定 (Find large folders with du -sh *)
+  * [00:00:37,000] less は Vim と同じ j/k でスクロール (Scroll in less using Vim keys: j/k)
+  * [00:01:32,000] tail -f でログをリアルタイム監視 (Monitor logs in real-time with tail -f)
 
 ---
 
 ### 【動画 3】第3章：プロセス管理（pgrep/pkill/kill）と systemctl
-* **テーマ**：バックグラウンド実行、誤爆を防ぐプロセス制御（kill / pkill -f）、PIDによる再起動確認
+* **テーマ**：バックグラウンド実行、誤爆を防ぐプロセス制御（pkill -f / kill）、PIDによる再起動確認
+* **YouTube URL**：https://youtu.be/PJIDzTeL9V8
+* **SRTファイル**：`ch03_pgrep-pkill-kill-and-systemctl.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：プロセスのバックグラウンド実行・複数プロセスの検索・安全な終了**
    * 事前状態（または入力）：`sleep 3600 &`（既存の別プロセスが動いている状況を作る）。
    * 入力：`sleep 100 &`（今回のデモ用プロセスをバックグラウンド実行）。
    * 入力：`pgrep -a sleep`（`sleep 3600` と `sleep 100` の両方が引数付きで表示される）。
-   * 入力：`kill [sleep 100のPID]`（PIDを指定してピンポイントに安全終了させる古典的・確実な方法を実演）。
-   * （再度 `sleep 100 &` を起動した上で）
    * 入力：`pkill -f 'sleep 100'`（`sleep 3600` を誤爆させずに引数指定で終了させるモダンな方法を実演）。
+   * （再度 `sleep 100 &` を起動した上で）
+   * 入力：`kill [sleep 100のPID]`（PIDを指定してピンポイントに安全終了させる古典的・確実な方法を実演）。
    * 入力：`pgrep -a sleep`（`sleep 3600` だけが残り、`sleep 100` だけが確実に消えたことを確認）。
    * （後片付けとして `pkill -f 'sleep 3600'` で全消去）。
 2. **シーン2：Nginx サービスの管理と PID による再起動確認**
@@ -221,17 +314,21 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】プロセス管理（pgrep/kill/pkill）と systemctl（第3章）
 * **タイトル（英）**：Linux Process & Service Management: pgrep, kill, pkill, systemctl (Ch.3)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] コマンド末尾の & でバックグラウンド実行 (Run in background with &)
-  * [0:15] pgrep -a で引数まで含めて複数プロセスを確認 (Inspect processes and arguments with pgrep -a)
-  * [0:35] kill PID で特定のプロセスを安全に終了 (Terminate safely by PID using kill)
-  * [0:50] pkill -f 'sleep 100' で他の sleep を誤爆させずに終了 (Avoid collateral kill with pkill -f)
-  * [1:10] systemctl restart は沈黙するため PID で再起動を確認する (Verify silent restarts via MainPID)
+  * [00:00:00,000] コマンド末尾の & でバックグラウンド実行 (Run in background with &)
+  * [00:00:06,000] pgrep -a で引数まで含めて複数プロセスを確認 (Inspect processes and arguments with pgrep -a)
+  * [00:00:20,000] pkill -f 'sleep 100' で他の sleep を誤爆させずに終了 (Avoid collateral kill with pkill -f)
+  * [00:00:55,000] kill PID で特定のプロセスを安全に終了 (Terminate safely by PID using kill)
+  * [00:02:20,000] systemctl restart は沈黙するため PID で再起動を確認する (Verify silent restarts via MainPID)
 
 ---
 
 ### 【動画 4】第4章：権限・chmod 755 と /tmp の秘密
 * **テーマ**：パーミッションの2進数スイッチと特殊権限（Sticky Bit）
+* **YouTube URL**：https://youtu.be/j5vGmr0J9vc
+* **SRTファイル**：`ch04_chmod-755-and-sticky-bit.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：パーミッションの確認と変更**
@@ -245,16 +342,20 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】chmod 755の仕組みと /tmp の特殊権限（第4章）
 * **タイトル（英）**：Linux Permissions: chmod 755 & Sticky Bit in /tmp (Ch.4)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] r(4) + w(2) + x(1) の足し算スイッチ (Permissions are binary switches: 4, 2, 1)
-  * [0:25] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
-  * [0:50] sudo -i で安全に root シェルへ入る (Enter root shell safely with sudo -i)
-  * [1:15] /tmp の末尾 't' は他人に消されない保護 (Sticky Bit 't' prevents accidental deletion)
+  * [00:00:00,000] r(4) + w(2) + x(1) の足し算スイッチ (Permissions are binary switches: 4, 2, 1)
+  * [00:00:11,000] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
+  * [00:00:30,000] sudo -i で安全に root シェルへ入る (Enter root shell safely with sudo -i)
+  * [00:01:12,000] /tmp の末尾 't' は他人に消されない保護 (Sticky Bit 't' prevents accidental deletion)
 
 ---
 
 ### 【動画 5】第5章：I/Oリダイレクト・パイプライン・cron
 * **テーマ**：データの配管（cat連結・2> /dev/null・パイプ）、自動実行 cron
+* **YouTube URL**：https://youtu.be/stPTas_EGOI
+* **SRTファイル**：`ch05_cat-redirect-pipe-and-cron.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：ファイル連結と 2> /dev/null の3段階実験**
@@ -272,17 +373,21 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】cat連結・エラー破棄・パイプ・cron（第5章）
 * **タイトル（英）**：Linux Data Streams: File Concatenation, 2> /dev/null, Piping, cron (Ch.5)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] cat f1 f2 > f3 で複数ファイルを1つに連結 (Concatenate files using cat f1 f2 > f3)
-  * [0:20] 2> /dev/null で権限エラーを完全に消去 (Discard permission errors with 2> /dev/null)
-  * [0:40] sudo find で本物のファイルを表示 (View real files using sudo find)
-  * [1:00] パイプ | でコマンド同士を繋ぐ (Chain commands together using pipes |)
-  * [1:20] crontab -l で登録済みジョブを確認 (Inspect scheduled jobs with crontab -l)
+  * [00:00:25,000] cat f1 f2 > f3 で複数ファイルを1つに連結 (Concatenate files using cat f1 f2 > f3)
+  * [00:00:55,000] 2> /dev/null で権限エラーを完全に消去 (Discard permission errors with 2> /dev/null)
+  * [00:01:00,000] sudo find で本物のファイルを表示 (View real files using sudo find)
+  * [00:01:11,000] パイプ | でコマンド同士を繋ぐ (Chain commands together using pipes |)
+  * [00:01:20,000] crontab -l で登録済みジョブを確認 (Inspect scheduled jobs with crontab -l)
 
 ---
 
 ### 【動画 6】第6章：自作スクリプト・アニメーション・Ubuntu PATH・パッケージ管理
 * **テーマ**：自作スクリプト、罫線素子＆ブレイルスピナー、自作関数 `mkcd`、snap/apt 管理
+* **YouTube URL**：https://youtu.be/m-ttzFiYYpY
+* **SRTファイル**：`ch06_shell-scripts-spinners-mkcd-and-snap.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：自作スクリプトとオプション切り替え式スピナー**
@@ -302,17 +407,21 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】自作スクリプト・罫線＆点字スピナー・mkcd・snap（第6章）
 * **タイトル（英）**：Writing Shell Scripts: Advanced Spinners, Robust mkcd, and Snap (Ch.6)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
-  * [0:20] 罫線素子 ─ │ やブレイル点字でブレないスピナー (Stable spinners using box-drawing & Braille)
-  * [0:40] dir="$*" を使った mkcd でスペース入りフォルダも一括作成＆移動 (mkcd handles spaces safely with dir="$*")
-  * [1:00] ~/.local/bin に置けばどこからでも起動できる (Put scripts in ~/.local/bin for global access)
-  * [1:20] snap list や apt clean でパッケージをスマートに管理 (Manage packages cleanly with snap and apt clean)
+  * [00:00:17,000] chmod u+x で自分だけに安全に実行権限を付与 (Grant execute permission to owner with chmod u+x)
+  * [00:00:35,000] 罫線素子 ─ │ やブレイル点字でブレないスピナー (Stable spinners using box-drawing & Braille)
+  * [00:00:48,000] dir="$*" を使った mkcd でスペース入りフォルダも一括作成＆移動 (mkcd handles spaces safely with dir="$*")
+  * [00:01:13,000] ~/.local/bin に置けばどこからでも起動できる (Put scripts in ~/.local/bin for global access)
+  * [00:01:40,000] snap list や apt clean でパッケージをスマートに管理 (Manage packages cleanly with snap and apt clean)
 
 ---
 
 ### 【動画 7】第7章：通信確認（ip/ss）・SSH config・rsync差分・ufw
 * **テーマ**：個人情報保護のネットワーク確認、SSH鍵共存と config 自動化（my-server1 / my-server2）、rsync差分転送、ufw ポート追加＆安全削除
+* **YouTube URL**：https://youtu.be/CeicOApIWbU
+* **SRTファイル**：`ch07_ip-ssh-config-rsync-and-ufw.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：個人情報を保護しつつネットワーク状態を確認する**
@@ -345,17 +454,21 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】通信確認（ip/ss）・SSH config・rsync差分・ufw（第7章）
 * **タイトル（英）**：Ubuntu Network Essentials: ip, SSH config, rsync, and ufw (Ch.7)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] ip -4 a や ip -br a で余計な情報を隠して確認 (Inspect IPs cleanly with 'ip -4 a' & 'ip -br a')
-  * [0:20] ssh -i で鍵を手動指定して接続・転送 (Connect and transfer with manual 'ssh -i')
-  * [0:40] ~/.ssh/config で my-server1 / my-server2 へ一発接続 (Auto-connect via config: IP & host aliases)
-  * [1:00] rsync -avz で変更ファイルだけを差分転送 (Sync only modified files efficiently with rsync)
-  * [1:20] ufw allow 80/tcp で追加し番号指定で安全削除 (Add port 80 in ufw and delete safely by number)
+  * [00:00:00,000] ip -4 a や ip -br a で余計な情報を隠して確認 (Inspect IPs cleanly with 'ip -4 a' & 'ip -br a')
+  * [00:01:13,000] ssh -i で鍵を手動指定して接続・転送 (Connect and transfer with manual 'ssh -i')
+  * [00:02:00,000] ~/.ssh/config で my-server1 / my-server2 へ一発接続 (Auto-connect via config: IP & host aliases)
+  * [00:03:27,000] rsync -avz で変更ファイルだけを差分転送 (Sync only modified files efficiently with rsync)
+  * [00:03:43,000] ufw allow 80/tcp で追加し番号指定で安全削除 (Add port 80 in ufw and delete safely by number)
 
 ---
 
 ### 【動画 8】第8章：端末Emacs・ハッカーの文字置換・オープンソースの深淵
 * **テーマ**：`emacs -nw`、`tr` 文字シフト（HAL→IBM）、`apt source` で本物のCコードを見る
+* **YouTube URL**：https://youtu.be/kkGOWiXyUVk
+* **SRTファイル**：`ch08_terminal-emacs-tr-and-coreutils-source.{ja,en}.srt`
 
 #### 撮影シーンとコマンド
 1. **シーン1：ターミナル内で動かす Emacs**
@@ -373,12 +486,14 @@ Ubuntu デスクトップの標準状態に不要な影響を与えないよう�
 #### YouTube メタデータ
 * **タイトル（日）**：【Ubuntu Linux】端末Emacs・tr文字置換・C言語ソース探訪（第8章）
 * **タイトル（英）**：Terminal Emacs, tr Character Shift, & Inspecting Coreutils C Source (Ch.8)
+* **概要欄（日追記）**：※本動画は音声がありません。字幕（CC）を有効にしてご覧ください。
+* **概要欄（英追記）**：*This video has no audio. Please enable subtitles (CC) to follow along.*
 * **字幕（CC）テキスト**：
-  * [0:00] emacs -nw で端末内で直接エディタを起動 (Run Emacs inside the terminal with -nw)
-  * [0:20] 脱出キーは Ctrl+x に続けて Ctrl+c (Exit Emacs with Ctrl+x Ctrl+c)
-  * [0:40] tr 'HAL-80' 'IBM.91' で1文字ずらすハッカー文化 (tr character shift: HAL-8000 to IBM.9111)
-  * [1:00] apt source coreutils で本物のC言語ソースを入手 (Download real C source code with apt source)
-  * [1:20] 身近なコマンドもすべてオープンソースのプログラム (Every command is an open source C program)
+  * [00:00:00,000] emacs -nw で端末内で直接エディタを起動 (Run Emacs inside the terminal with -nw)
+  * [00:00:55,000] 脱出キーは Ctrl+x に続けて Ctrl+c (Exit Emacs with Ctrl+x Ctrl+c)
+  * [00:01:04,000] tr 'HAL-80' 'IBM.91' で1文字ずらすハッカー文化 (tr character shift: HAL-8000 to IBM.9111)
+  * [00:01:26,000] apt source coreutils で本物のC言語ソースを入手 (Download real C source code with apt source)
+  * [00:01:46,000] 身近なコマンドもすべてオープンソースのプログラム (Every command is an open source C program)
 
 ---
 

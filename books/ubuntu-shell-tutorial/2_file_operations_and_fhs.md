@@ -8,6 +8,14 @@ Linux を使い始めると、似たような用途を持つ複数のコマン�
 
 本章では、Linux のファイル配置の標準規格である **FHS（Filesystem Hierarchy Standard）** を理解した上で、実務で迷いがちなペアコマンドの役割と最適な使い分け、そして Vim にも直結するページャ（`less`, `lv`, `pager`）の操作技術をマスターします。
 
+### 本章の実演ショート動画（約1分40秒 / 無音・日英字幕対応）
+
+https://youtu.be/MLufR5VClr0
+
+:::message
+※音声はありません。画面右下の**字幕（CC）**を有効にしてご覧ください。
+:::
+
 ---
 
 ## 1. Linux の地図：Filesystem Hierarchy Standard (FHS)

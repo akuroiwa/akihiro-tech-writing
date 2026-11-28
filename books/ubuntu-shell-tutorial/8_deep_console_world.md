@@ -6,6 +6,14 @@ title: "付録・コラム：コンソール環境のディープな世界"
 
 この付録コラムでは、少し視点を広げて、Linux をさらに深く楽しむための「通好み」な3つのディープなトピックをご紹介します。
 
+### 本コラムの実演ショート動画（約2分 / 無音・日英字幕対応）
+
+https://youtu.be/kkGOWiXyUVk
+
+:::message
+※音声はありません。画面右下の**字幕（CC）**を有効にしてご覧ください。
+:::
+
 ---
 
 ## コラム 1：端末で動かす Emacs（最小限のTUI運用とシェル連携）
@@ -88,7 +96,7 @@ Ubuntu 24.04 以降では、リポジトリの設定方式が従来の1行形式
 :::message
 **【GUIの裏側】控えファイル（`.save`）と `diff` コマンドによる差分確認**
 GUIで設定を変更すると、システムは安全のため変更前の控えファイルとして **`/etc/apt/sources.list.d/ubuntu.sources.save`** を自動生成します。
-第5章で学んだ差分比較コマンド **`diff`** を使って、何が書き換わったかを確認してみましょう。
+差分比較コマンド **`diff`** を使って、何が書き換わったかを確認してみましょう。
 
 ```bash
 $ diff -u /etc/apt/sources.list.d/ubuntu.sources.save /etc/apt/sources.list.d/ubuntu.sources
