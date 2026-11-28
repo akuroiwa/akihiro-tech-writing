@@ -3,6 +3,6 @@
     "@qiita/qiita-cli": "^1.8.0"
   },
   "dependencies": {
-    "zenn-cli": "^0.5.13"
+    "zenn-cli": "^0.5.15"
   }
 }
