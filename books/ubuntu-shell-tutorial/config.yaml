@@ -1,7 +1,7 @@
 title: "実務で迷わない！Ubuntuシェル＆コマンドライン入門：基本作法からモダンな省力化テクニックまで"
 summary: "Ubuntu環境を前提に、パニックを防ぐキーバインド、chmodの2進数スイッチ図解、伝統的コマンドとモダンコマンドの使い分け、FHSや自作スクリプトの基礎を体系的に学ぶ実践的教科書。"
 topics: ["ubuntu", "linux", "bash", "cli", "shell"]
-published: false
+published: true
 price: 0
 chapters:
   - 0_introduction
