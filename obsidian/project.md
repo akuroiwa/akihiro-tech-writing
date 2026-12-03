@@ -137,3 +137,20 @@ AIエージェント（Antigravity/agy）の使用制限を考慮し、以下の
 * **.nvmrc による LTS 版への自動切り替え**:
   * プロジェクトルートに `.nvmrc`（`lts/*`）が設定されている。
   * プレビューや記事・本の管理作業を行う前に、ターミナルで **`nvm use`**（または `source ~/.nvm/nvm.sh && nvm use`）を実行することで、システム標準に関わらず即座に最新 LTS 版 Node.js に切り替わる。
+
+---
+
+## 7. Dev.to (`@sinedied/devto-cli` / `publish-devto`) の重要留意点
+
+1. **GitHub Actions 自動同期と `published: false` 運用**:
+   * `.github/workflows/publish-dev-to.yml` により、`main` へ `git push` されるたびに `posts/**/*.md` が Dev.to へ自動同期される（`DEVTO_TOKEN` 使用）。
+   * 連投によるスパム誤判定を防ぐため、まずは全記事を `published: false`（下書き）で同期し、Dev.to 上で表示確認した上で 1 記事ずつ `published: true` に切り替えて公開する。
+2. **Mermaid 図表の PNG 画像化（SVG・Git LFS 非推奨）**:
+   * Dev.to（Forem）は Markdown 内の ` ```mermaid ` ブロックをネイティブ描画しない。また Mermaid が出力する SVG は `<foreignObject>` を含むため、Dev.to の画像プロキシ（Cloudinary）のサニタイズでテキストが欠落しやすい。
+   * そのため、`@mermaid-js/mermaid-cli`（`mmdc`）を使い、ライト／ダーク両モードで視認できる配色と白背景（`-t neutral -b white -s 2`）で **PNG** として出力し、記事と同じフォルダ配下の `images/` に配置して相対パスで参照する。
+   * `devto-cli` は相対画像パスを `https://raw.githubusercontent.com/<USER>/<REPO>/main/...` に自動変換し、同期前にオンライン存在チェックを行う。`raw.githubusercontent.com` は Git LFS ポインタ（生テキスト）を返してしまうため、**画像ファイルに Git LFS は絶対に使用せず**、通常の Git 追跡対象としてコミットする。
+3. **Frontmatter & 記法ルール**:
+   * `tags:` は **最大 4 つまで**（小文字英数字）。
+   * YouTube 埋め込みは Liquid タグ `{% youtube VIDEO_ID %}` を使用する。
+   * Zenn 独自記法（`:::message` 等）やインライン LaTeX（`$...$`）は標準 Markdown 引用やプレーンテキストへ変換する。
+   * ローカルで `dev push --dry-run` 等を実行する際に `.env` を用いる場合は、`.gitignore` に `.env` が含まれていることを必ず確認する（API キー誤コミット防止）。

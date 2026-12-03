@@ -1,6 +1,7 @@
 .remote
 node_modules
 .DS_Store
+.env
 
 # Log and source
 dev-log/
