@@ -154,3 +154,7 @@ AIエージェント（Antigravity/agy）の使用制限を考慮し、以下の
    * YouTube 埋め込みは Liquid タグ `{% youtube VIDEO_ID %}` を使用する。
    * Zenn 独自記法（`:::message` 等）やインライン LaTeX（`$...$`）は標準 Markdown 引用やプレーンテキストへ変換する。
    * ローカルで `dev push --dry-run` 等を実行する際に `.env` を用いる場合は、`.gitignore` に `.env` が含まれていることを必ず確認する（API キー誤コミット防止）。
+4. **GitHub Actions の権限（HTTP 403）および Dev.to レート制限（HTTP 429）対策**:
+   * `devto-cli` は記事作成/更新後、各 Markdown の Frontmatter に `id:` や `date:` を書き戻して `main` へプッシュするため、ワークフローには必ず **`permissions: contents: write`** を明記する（未指定だと `github-actions[bot]` の push が HTTP 403 で拒否される）。
+   * `sinedied/publish-devto@v2`（内部の `devto-cli`）を全ファイル一括で実行すると `concurrency: 5` で同時に複数記事を POST するため、Dev.to のバースト制限（HTTP `429 Too Many Requests`）に抵触しやすい。対策として `.github/workflows/publish-dev-to.yml` では `@sinedied/devto-cli` を **1ファイルずつ `--reconcile` 付きで順次実行し、作成/更新間のウェイト（8秒）と 429 時のリトライ待機（35秒）** を行う構成とする。
+   * `--reconcile` により、すでに Dev.to 上に存在する下書きとタイトル一致で自動紐付けされ、重複作成を防げる。

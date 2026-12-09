@@ -1,45 +1,105 @@
-# This workflow will push and update articles on dev.to each time a new
-# commit is pushed to the main branch.
-#
-# To make it work, you need a dev.to API key, see:
-# https://docs.dev.to/api/#section/Authentication/api_key
-#
-# Once you have generated the token, you need to add them as a secret in your
-# GitHub repository:
-# - DEVTO_TOKEN: your dev.to API key
-# See https://help.github.com/en/actions/configuring-and-managing-workflows/creating-and-storing-encrypted-secrets#creating-encrypted-secrets
-# for more information about GitHub secrets.
+# This workflow synchronizes Markdown articles under posts/ to dev.to on push to main.
+# Uses sequential execution with --reconcile and backoff to respect dev.to rate limits.
 
 name: publish
+
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+    paths:
+      - 'posts/**/*.md'
+      - '.github/workflows/publish-dev-to.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-node@v1
-      with:
-        node-version: 14
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - name: Publish articles on dev.to
-      uses: sinedied/publish-devto@v2
-      with:
-        # Your dev.to personal API key to publish and update articles.
-        # See https://docs.dev.to/api/#section/Authentication/api_key
-        devto_key: ${{ secrets.DEVTO_TOKEN }}
-        # Your GitHub personal access token, used to create commits for updated files.
-        # If you have a protected branch, you need to use a personal access token
-        # with the 'repo' permission.
-        # See https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        # (Optional) The files to publish. Default is "posts/**/*.md"
-        files: 'posts/**/*.md'
-        # (Optional) The git branch to use. Default is 'main'.
-        branch: main
-        # (Optional) Use conventional commit messages. Default is false.
-        # See https://www.conventionalcommits.org. 
-        conventional_commits: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install devto-cli
+        run: npm install -g @sinedied/devto-cli@1.4.0
+
+      - name: Sync articles sequentially to dev.to
+        env:
+          DEVTO_TOKEN: ${{ secrets.DEVTO_TOKEN }}
+        run: |
+          shopt -s globstar nullglob
+          files=(posts/**/*.md)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No markdown files found under posts/."
+            exit 0
+          fi
+
+          overall_fail=0
+          for file in "${files[@]}"; do
+            echo "=== Processing: $file ==="
+            attempt=1
+            max_attempts=3
+            success=0
+            output=""
+
+            while [ "$attempt" -le "$max_attempts" ]; do
+              set +e
+              output=$(dev push "$file" --reconcile --branch main --repo "${{ github.repository }}" 2>&1)
+              rc=$?
+              set -e
+              echo "$output"
+
+              if [ "$rc" -eq 0 ]; then
+                success=1
+                break
+              fi
+
+              if [ "$attempt" -lt "$max_attempts" ]; then
+                echo "Attempt $attempt failed for $file (likely rate limit). Waiting 35s before retry..."
+                sleep 35
+              fi
+              attempt=$((attempt + 1))
+            done
+
+            if [ "$success" -ne 1 ]; then
+              echo "::error::Failed to sync $file after $max_attempts attempts."
+              overall_fail=1
+            elif echo "$output" | grep -qE "CREATED|UPDATED"; then
+              echo "Pacing requests: sleeping 8s before next article..."
+              sleep 8
+            fi
+          done
+
+          echo "SYNC_FAILED=$overall_fail" >> "$GITHUB_ENV"
+
+      - name: Commit and push updated article IDs
+        if: "!cancelled()"
+        run: |
+          if [ -z "$(git status --porcelain posts/)" ]; then
+            echo "No metadata changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posts/
+          git commit -m "docs(dev.to): update article metadata [skip ci]"
+          git push origin main
+
+      - name: Fail job if any article failed to sync
+        if: env.SYNC_FAILED == '1'
+        run: exit 1
