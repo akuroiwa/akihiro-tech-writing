@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Appendix): Deep Dive into the Console World"
-description: "Run GNU Emacs in the terminal (emacs -nw, Ctrl+x Ctrl+c, eshell), explore framebuffer consoles, fetch real GNU coreutils C source via apt source (deb822), learn Ubuntu 26.04's Rust uutils coreutils transition, and try the classic tr HAL-8000 shift."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Appendix): Deep Dive into the Console World'
+description: 'Run GNU Emacs in the terminal (emacs -nw, Ctrl+x Ctrl+c, eshell), explore framebuffer consoles, fetch real GNU coreutils C source via apt source (deb822), learn Ubuntu 26.04''s Rust uutils coreutils transition, and try the classic tr HAL-8000 shift.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223519
 ---
 
 Throughout Chapters 0–7, we built a practical foundation for working confidently in the Ubuntu Linux terminal.

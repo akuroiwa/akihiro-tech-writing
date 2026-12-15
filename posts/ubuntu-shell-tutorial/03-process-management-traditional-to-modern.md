@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 3): Mastering Processes from Traditional to Modern"
-description: "Understand Linux PIDs, background jobs (&), the client-server model, searching and stopping processes safely (ps/pgrep, kill vs pkill -f, why kill -9 is a last resort), and systemctl."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 3): Mastering Processes from Traditional to Modern'
+description: 'Understand Linux PIDs, background jobs (&), the client-server model, searching and stopping processes safely (ps/pgrep, kill vs pkill -f, why kill -9 is a last resort), and systemctl.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5273364
 ---
 
 Every running program or script on Linux is managed by the OS as a **Process**.

@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 0): Before Opening the Terminal"
-description: "An introduction to Ubuntu Linux shells (/bin/sh dash vs bash), command syntax (commands, options/flags, arguments), Tab completion, and man/info manuals."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 0): Before Opening the Terminal'
+description: 'An introduction to Ubuntu Linux shells (/bin/sh dash vs bash), command syntax (commands, options/flags, arguments), Tab completion, and man/info manuals.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223509
 ---
 
 The "terminal" — a black screen with blinking green or white text.
@@ -45,7 +46,7 @@ On Ubuntu, there is a crucial distinction every beginner should know right away:
 
 ### Coexistence of Two Shells on Ubuntu
 
-![Comparison between /bin/bash interactive shell and /bin/dash system shell](./images/ch00-shell-comparison.png)
+![Comparison between /bin/bash interactive shell and /bin/dash system shell](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch00-shell-comparison.png)
 
 1. **Interactive Shell: `bash` (Bourne Again Shell)**
    - This is the default shell running when you open a terminal and type commands interactively.

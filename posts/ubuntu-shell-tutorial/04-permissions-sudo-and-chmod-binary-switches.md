@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 4): Permissions, sudo, & chmod's Binary Switches"
-description: "Learn Ubuntu's root lock philosophy (sudo -i vs sudo -H -s), why chmod 755/644/600 maps 3-bit binary ON/OFF switches to octal digits 0-7, chmod u+x vs +x, and /tmp's 1777 Sticky Bit."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 4): Permissions, sudo, & chmod''s Binary Switches'
+description: 'Learn Ubuntu''s root lock philosophy (sudo -i vs sudo -H -s), why chmod 755/644/600 maps 3-bit binary ON/OFF switches to octal digits 0-7, chmod u+x vs +x, and /tmp''s 1777 Sticky Bit.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223513
 ---
 
 Sooner or later, every Linux user hits the same wall:
@@ -33,7 +34,7 @@ Linux was designed from day one as a multi-user OS, strictly isolating which use
 ### Ubuntu's "Locked `root`" and `sudo` Model
 Traditional Linux systems often relied on logging in directly as `root`. Ubuntu takes a safer approach:
 
-![Traditional direct root login vs Ubuntu temporary sudo elevation](./images/ch04-root-vs-sudo.png)
+![Traditional direct root login vs Ubuntu temporary sudo elevation](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch04-root-vs-sudo.png)
 
 - **By default on Ubuntu, the `root` password is disabled (locked).**
 - Authorized regular users temporarily borrow admin rights with **`sudo` (SuperUser DO)**. Every `sudo` invocation is logged to `/var/log/auth.log` for auditing.
@@ -100,7 +101,7 @@ Because **`r`, `w`, and `x` are three independent binary ON/OFF switches**!
 
 In binary, ON is `1` and OFF is `0`:
 
-![3-bit binary ON/OFF switches mapped to octal digits 0-7](./images/ch04-chmod-binary-octal.png)
+![3-bit binary ON/OFF switches mapped to octal digits 0-7](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch04-chmod-binary-octal.png)
 
 - **`r` (Read):** Most significant bit (`2^2` = **4**)
 - **`w` (Write):** Middle bit (`2^1` = **2**)
@@ -176,7 +177,7 @@ Besides numeric (octal) mode, `chmod` supports **symbolic mode** to add or remov
 
 Sometimes you see 4-digit permissions like `1777` or `4755`. That extra leading digit controls **special permission bits**:
 
-![4-digit numeric permissions structure showing Special, Owner, Group, and Others](./images/ch04-four-digit-permissions.png)
+![4-digit numeric permissions structure showing Special, Owner, Group, and Others](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch04-four-digit-permissions.png)
 
 | Special Bit | Octal | Symbol | Purpose |
 | :--- | :---: | :---: | :--- |

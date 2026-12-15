@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 5): I/O Redirection, Pipelines, & cron"
-description: "Master Linux file descriptors (0 stdin, 1 stdout, 2 stderr), I/O redirection (cat concatenation, heredocs, 2> /dev/null, 2>&1), pipelines (|), command chaining (&&, ||, ;), and cron scheduling without falling into the PATH trap."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 5): I/O Redirection, Pipelines, & cron'
+description: 'Master Linux file descriptors (0 stdin, 1 stdout, 2 stderr), I/O redirection (cat concatenation, heredocs, 2> /dev/null, 2>&1), pipelines (|), command chaining (&&, ||, ;), and cron scheduling without falling into the PATH trap.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223510
 ---
 
 Two pillars of the Unix/Linux philosophy are **"Everything is a file (a stream of bytes)"** and **"Write small programs that do one thing well, and compose them together."**
@@ -24,7 +25,7 @@ In this chapter, you will learn how data streams move through **File Descriptors
 
 Whenever Linux launches a process, the kernel opens **three standard streams** for it, numbered `0`, `1`, and `2` — called **File Descriptors (FDs)**:
 
-![Linux File Descriptors: FD 0 stdin, FD 1 stdout, FD 2 stderr](./images/ch05-file-descriptors.png)
+![Linux File Descriptors: FD 0 stdin, FD 1 stdout, FD 2 stderr](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch05-file-descriptors.png)
 
 | FD Number | Name | Short | Default Target | Purpose |
 | :---: | :--- | :---: | :--- | :--- |
@@ -117,7 +118,7 @@ Read this left to right:
 
 While redirection connects a command to a *file*, a **pipe (`|`)** connects the `stdout` of one command directly into the `stdin` of the next:
 
-![Pipeline chaining cat access.log, grep '404', and wc -l](./images/ch05-pipeline-example.png)
+![Pipeline chaining cat access.log, grep '404', and wc -l](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch05-pipeline-example.png)
 
 ### Practical Pipeline Recipes
 
@@ -133,7 +134,7 @@ $ awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -n 5
 
 ## 4. Command Chaining & Control Operators: `&&`, `||`, `;`
 
-![Comparison of &&, ||, and ; execution control operators](./images/ch05-control-operators.png)
+![Comparison of &&, ||, and ; execution control operators](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch05-control-operators.png)
 
 - **`&&` (AND — run next only on success / exit code `0`):**
   ```bash
@@ -167,7 +168,7 @@ Use Linux's built-in scheduler **`cron`** to run maintenance tasks automatically
 
 ### The 5 `cron` Time Fields
 
-![The 5 time fields of cron syntax: Minute, Hour, Day, Month, Day of Week](./images/ch05-cron-fields.png)
+![The 5 time fields of cron syntax: Minute, Hour, Day, Month, Day of Week](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch05-cron-fields.png)
 
 ```text
 # Run backup.sh every day at 04:30 AM and log both stdout & stderr

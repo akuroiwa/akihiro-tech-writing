@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 7): Safe Networking, SSH Config, rsync, & ufw"
-description: "Transition from ifconfig/netstat to ip -4 a, ip -br a, and ss -tulpn. Set up Ed25519 SSH keys alongside RSA, simplify logins with ~/.ssh/config, run incremental rsync -avz backups, and manage ports safely with ufw."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 7): Safe Networking, SSH Config, rsync, & ufw'
+description: 'Transition from ifconfig/netstat to ip -4 a, ip -br a, and ss -tulpn. Set up Ed25519 SSH keys alongside RSA, simplify logins with ~/.ssh/config, run incremental rsync -avz backups, and manage ports safely with ufw.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223514
 ---
 
 Modern Linux work inevitably requires networking skills — configuring web servers, calling APIs, or logging in remotely over SSH.
@@ -29,7 +30,7 @@ IP Address   = Street address of the server (e.g., 192.168.1.100)
 Port Number  = Apartment / room number (e.g., 22, 80, 443)
 ```
 
-![How incoming client requests route by port number (22 SSH, 80 Nginx, 3306 blocked)](./images/ch07-ip-and-ports.png)
+![How incoming client requests route by port number (22 SSH, 80 Nginx, 3306 blocked)](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch07-ip-and-ports.png)
 
 - **IP Address:** Identifies the host on the network.
 - **Port Number (0–65535):** Identifies which service receives the traffic (`22` = SSH, `80` = HTTP, `443` = HTTPS).
@@ -40,7 +41,7 @@ Port Number  = Apartment / room number (e.g., 22, 80, 443)
 - **IPv4 (32-bit):** Four octets (`0–255`), e.g., `192.168.1.50` (~4.3 billion addresses, long exhausted).
 - **IPv6 (128-bit):** Eight 16-bit hex blocks, e.g., `2001:0db8:85a3:0000:0000:8a2e:0370:7334` (practically limitless).
 
-![WAN Global IP vs LAN Private IPs behind a NAT/DHCP router](./images/ch07-wan-vs-lan.png)
+![WAN Global IP vs LAN Private IPs behind a NAT/DHCP router](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch07-wan-vs-lan.png)
 
 Your ISP assigns **one Global IP** to your router, while the router uses **DHCP** to hand out **Private IPs** (`192.168.1.x`, `10.0.0.x`) inside your LAN and **NAT** to translate traffic to and from the internet.
 
@@ -116,7 +117,7 @@ Password login on public servers invites constant brute-force attacks. Always us
 - **Public Key:** Like a padlock — placed on the server in `~/.ssh/authorized_keys`.
 - **Private Key:** Kept strictly on your client PC (`chmod 600`) and never shared.
 
-![SSH key authentication handshake between client private key and server authorized public key](./images/ch07-ssh-keys.png)
+![SSH key authentication handshake between client private key and server authorized public key](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch07-ssh-keys.png)
 
 ```bash
 # 1. Generate a modern Ed25519 key pair on your client PC
@@ -230,7 +231,7 @@ $ rsync -avz -e 'ssh -p 2222' my_project/ akihiro@myserver:/home/akihiro/my_proj
 
 Ubuntu wraps complex `iptables` / `nftables` rules behind **`ufw` (Uncomplicated Firewall)**.
 
-![ufw firewall filtering incoming traffic: allow 22 and 80, deny everything else](./images/ch07-ufw-firewall.png)
+![ufw firewall filtering incoming traffic: allow 22 and 80, deny everything else](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch07-ufw-firewall.png)
 
 > **Warning — Always Allow SSH (Port 22) BEFORE Enabling `ufw`!**  
 > `sudo ufw enable` blocks all incoming connections by default. If you enable `ufw` on a remote VPS before allowing port `22/tcp`, **you will immediately lock yourself out of your server!**

@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 1): Panic-Free Basics & History Management"
-description: "Master essential Linux terminal escape shortcuts (Ctrl+C, Ctrl+D, Ctrl+Z/fg), directory navigation (cd -, mkdir -p, cp -rf), and history superpowers (Ctrl+R, sudo !!, !$ vs $_, Alt+.)."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 1): Panic-Free Basics & History Management'
+description: 'Master essential Linux terminal escape shortcuts (Ctrl+C, Ctrl+D, Ctrl+Z/fg), directory navigation (cd -, mkdir -p, cp -rf), and history superpowers (Ctrl+R, sudo !!, !$ vs $_, Alt+.).'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5273356
 ---
 
 What scares terminal beginners the most is getting stuck: **"text keeps scrolling nonstop," "the keyboard doesn't seem to respond," or "I can't get back to the prompt."**

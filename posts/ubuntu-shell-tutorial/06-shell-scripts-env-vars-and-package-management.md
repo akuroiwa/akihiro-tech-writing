@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 6): Shell Scripts, Env Vars, & Package Management"
-description: "Write your own Bash scripts and Python argparse CLIs, build stable box-drawing & Braille spinners, understand PATH security (./ vs ~/.local/bin), single vs double quotes, PS1 customization, mkcd, curl vs wget, and apt vs snap."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 6): Shell Scripts, Env Vars, & Package Management'
+description: 'Write your own Bash scripts and Python argparse CLIs, build stable box-drawing & Braille spinners, understand PATH security (./ vs ~/.local/bin), single vs double quotes, PS1 customization, mkcd, curl vs wget, and apt vs snap.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5223518
 ---
 
 Once you know the command-line basics, the next big leap is **bundling sequences of commands into reusable scripts and building your own tools**.
@@ -218,7 +219,7 @@ echo "] 100% Done!"
 Why do `ls` and `cat` work by name alone, while your own script requires `./sysinfo.sh`?
 The answer lies in **`$PATH`** and **security**:
 
-![How $PATH lookup vs explicit ./ execution works](./images/ch06-path-execution.png)
+![How $PATH lookup vs explicit ./ execution works](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch06-path-execution.png)
 
 ### Why Current Directory (`.`) Is Excluded from `$PATH`
 - When you type a bare command name, the shell searches only directories listed in `$PATH` (like `/usr/bin`).
@@ -331,7 +332,7 @@ Common Bash prompt escape sequences:
 
 ### 4. `~/.profile` vs. `~/.bashrc` Loading Order
 
-![When ~/.profile vs ~/.bashrc is loaded at login and new terminal startup](./images/ch06-profile-vs-bashrc.png)
+![When ~/.profile vs ~/.bashrc is loaded at login and new terminal startup](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch06-profile-vs-bashrc.png)
 
 1. **`~/.profile` (Read once on login):** Put session-wide environment variables (`PATH`, locale, `export ...`) here.
 2. **`~/.bashrc` (Read on every new interactive terminal):** Put aliases (`alias ll='ls -alF'`) and custom shell functions here.
@@ -396,7 +397,7 @@ $ dpkg -L nginx
 
 ### 3. Sandboxed Packages: `snap`
 
-![Comparison between shared-library apt (.deb) and sandboxed snap packages](./images/ch06-apt-vs-snap.png)
+![Comparison between shared-library apt (.deb) and sandboxed snap packages](https://raw.githubusercontent.com/akuroiwa/akihiro-tech-writing/main/posts/ubuntu-shell-tutorial/images/ch06-apt-vs-snap.png)
 
 - Bundled with its own libraries in an isolated sandbox — zero dependency conflicts with OS libraries.
 - Common commands: `snap list`, `snap find <keyword>`, `snap install <pkg>`, `snap remove <pkg>`, `snap refresh`.

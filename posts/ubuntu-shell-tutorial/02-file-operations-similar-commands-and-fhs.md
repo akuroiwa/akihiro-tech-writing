@@ -1,11 +1,12 @@
 ---
-title: "Practical Ubuntu Linux CLI & Shell Guide (Ch. 2): File Operations, Similar Commands, & FHS"
-description: "Understand the Linux Filesystem Hierarchy Standard (FHS) and learn when to choose df vs du, find vs locate, and cat vs less/lv/pager vs head/tail -f."
-tags: ubuntu, linux, bash, cli
+title: 'Practical Ubuntu Linux CLI & Shell Guide (Ch. 2): File Operations, Similar Commands, & FHS'
+description: 'Understand the Linux Filesystem Hierarchy Standard (FHS) and learn when to choose df vs du, find vs locate, and cat vs less/lv/pager vs head/tail -f.'
+tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
-series: "Practical Ubuntu Linux CLI & Shell Guide"
+series: Practical Ubuntu Linux CLI & Shell Guide
 published: false
+id: 5273360
 ---
 
 As you start using Linux, you quickly run into commands with overlapping purposes:
