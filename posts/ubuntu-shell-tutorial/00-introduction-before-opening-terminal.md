@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223509
+date: '2026-12-16T14:20:10Z'
 ---
 
 The "terminal" — a black screen with blinking green or white text.
