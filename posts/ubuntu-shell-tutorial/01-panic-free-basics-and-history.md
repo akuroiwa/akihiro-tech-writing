@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5273356
+date: '2026-12-17T15:51:49Z'
 ---
 
 What scares terminal beginners the most is getting stuck: **"text keeps scrolling nonstop," "the keyboard doesn't seem to respond," or "I can't get back to the prompt."**
