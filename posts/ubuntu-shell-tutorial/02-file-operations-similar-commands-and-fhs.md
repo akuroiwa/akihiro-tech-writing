@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5273360
+date: '2026-12-19T08:32:57Z'
 ---
 
 As you start using Linux, you quickly run into commands with overlapping purposes:
