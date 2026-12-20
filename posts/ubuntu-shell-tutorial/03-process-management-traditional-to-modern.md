@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5273364
+date: '2026-12-20T14:30:22Z'
 ---
 
 Every running program or script on Linux is managed by the OS as a **Process**.
