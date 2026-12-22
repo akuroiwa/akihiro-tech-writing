@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223513
+date: '2026-12-22T14:07:18Z'
 ---
 
 Sooner or later, every Linux user hits the same wall:
