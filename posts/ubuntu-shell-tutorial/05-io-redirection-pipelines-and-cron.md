@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223510
+date: '2026-12-23T14:17:05Z'
 ---
 
 Two pillars of the Unix/Linux philosophy are **"Everything is a file (a stream of bytes)"** and **"Write small programs that do one thing well, and compose them together."**
