@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223518
+date: '2026-12-24T16:34:48Z'
 ---
 
 Once you know the command-line basics, the next big leap is **bundling sequences of commands into reusable scripts and building your own tools**.
