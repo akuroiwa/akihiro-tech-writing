@@ -5,7 +5,7 @@ tags: 'ubuntu, linux, bash, cli'
 cover_image: ''
 canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
-published: false
+published: true
 id: 5223514
 ---
 
