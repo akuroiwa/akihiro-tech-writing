@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223514
+date: '2026-12-26T10:47:32Z'
 ---
 
 Modern Linux work inevitably requires networking skills — configuring web servers, calling APIs, or logging in remotely over SSH.
