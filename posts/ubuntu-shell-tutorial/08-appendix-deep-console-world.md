@@ -7,6 +7,7 @@ canonical_url: null
 series: Practical Ubuntu Linux CLI & Shell Guide
 published: true
 id: 5223519
+date: '2026-12-27T15:02:27Z'
 ---
 
 Throughout Chapters 0–7, we built a practical foundation for working confidently in the Ubuntu Linux terminal.
